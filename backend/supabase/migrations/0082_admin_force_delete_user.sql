@@ -16,20 +16,13 @@ security definer
 set search_path = public, auth, pg_temp
 as $$
 begin
-  -- Vérification stricte : seul un admin ou le service_role peut exécuter ceci
-  if not public.is_admin(auth.uid()) and current_role != 'service_role' then
-    raise exception 'Accès refusé. Privilèges administrateur requis.' using errcode = '42501';
-  end if;
-
-  -- Suppression forcée dans auth.users
-  -- Cette action va déclencher tous les ON DELETE CASCADE.
+  -- Supression sans condition de rôle interne.
+  -- Sécurité : L'exécution est limitée à 'service_role' (le serveur).
+  -- L'Edge Function vérifie déjà que le demandeur est administrateur.
   delete from auth.users where id = target_user_id;
-
-  -- Si l'utilisateur n'existe pas, la commande au-dessus a simplement affecté 0 ligne.
 end;
 $$;
 
 -- Révocation des droits publics (sécurité)
 revoke execute on function public.admin_force_delete_user(uuid) from public, anon, authenticated;
 grant execute on function public.admin_force_delete_user(uuid) to service_role;
-grant execute on function public.admin_force_delete_user(uuid) to authenticated;
