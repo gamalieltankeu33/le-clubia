@@ -353,7 +353,18 @@ function AdminMembersPage() {
         'admin-create-member',
         { body: input },
       )
-      if (error) throw error
+      if (error) {
+        type Ctx = { context?: { json?: () => Promise<{ error?: string }> } }
+        let msg = error.message
+        try {
+          const ctx = error as unknown as Ctx
+          const body = await ctx.context?.json?.()
+          if (body?.error) msg = body.error
+        } catch {
+          /* ignore */
+        }
+        throw new Error(msg)
+      }
       if (!data?.ok) throw new Error(data?.error ?? 'Création impossible.')
       return data
     },
@@ -381,7 +392,18 @@ function AdminMembersPage() {
         'admin-delete-member',
         { body: { user_id: member.id } },
       )
-      if (error) throw error
+      if (error) {
+        type Ctx = { context?: { json?: () => Promise<{ error?: string }> } }
+        let msg = error.message
+        try {
+          const ctx = error as unknown as Ctx
+          const body = await ctx.context?.json?.()
+          if (body?.error) msg = body.error
+        } catch {
+          /* ignore */
+        }
+        throw new Error(msg)
+      }
       if (!data?.ok) throw new Error(data?.error ?? 'Suppression impossible.')
       return data
     },

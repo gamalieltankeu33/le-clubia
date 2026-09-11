@@ -141,7 +141,7 @@ serve(async (req: Request) => {
     )
     return json(500, {
       ok: false,
-      error: 'Impossible de supprimer le compte. Réessaie.',
+      error: `Impossible de supprimer le compte : ${deleteErr.message}`,
     })
   }
 
