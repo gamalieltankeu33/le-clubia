@@ -133,11 +133,14 @@ serve(async (req: Request) => {
     }
   }
 
-  // ---- 5. Delete user (cascade ON DELETE auto) ----
-  const { error: deleteErr } = await sbAdmin.auth.admin.deleteUser(targetUserId)
+  // ---- 5. Force Delete user via Postgres RPC ----
+  // Bypass de auth.admin.deleteUser pour éviter les erreurs génériques 500 de GoTrue
+  const { error: deleteErr } = await sbAdmin.rpc('admin_force_delete_user', {
+    target_user_id: targetUserId,
+  })
   if (deleteErr) {
     console.error(
-      `[admin-delete-member] auth.admin.deleteUser(${targetUserId}) → ${deleteErr.message}`,
+      `[admin-delete-member] rpc('admin_force_delete_user', ${targetUserId}) → ${deleteErr.message}`,
     )
     return json(500, {
       ok: false,
