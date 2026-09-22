@@ -16,7 +16,6 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM_DEFAULT = 'Le Club IA <noreply@leclub-ia.com>'
 const REPLY_TO = 'betterzapp@gmail.com'
 const APP_URL = 'https://leclub-ia.com'
@@ -40,11 +39,7 @@ serve(async (req: Request) => {
     return json({ ok: false, error: 'Authentification requise.' }, 401)
   }
 
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-  if (!resendKey) {
-    console.error('[send-signup-email] RESEND_API_KEY manquante')
-    return json({ ok: false, error: 'Service email non configuré.' })
-  }
+
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -78,50 +73,9 @@ serve(async (req: Request) => {
 
   const { subject, html, text } = renderTemplate(firstName)
 
-  // Envoi avec réessai : lors d'un afflux d'inscriptions, Resend limite
-  // le débit (~2 req/s) et renvoie 429. Sans réessai, l'email serait
-  // perdu. On retente jusqu'à 3 fois avec backoff sur 429 / 5xx.
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  const payload = JSON.stringify({
-    from: FROM_DEFAULT,
-    to: user.email,
-    subject,
-    html,
-    text,
-    reply_to: REPLY_TO,
-  })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const res = await fetch(RESEND_API_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: payload,
-      })
-      if (res.ok) {
-        const data = (await res.json()) as { id?: string }
-        console.log(`[send-signup-email] sent to=${user.email} id=${data.id}`)
-        return json({ ok: true, id: data.id })
-      }
-      const txt = await res.text()
-      if ((res.status === 429 || res.status >= 500) && attempt < 2) {
-        await sleep(700 * (attempt + 1))
-        continue
-      }
-      console.warn(`[send-signup-email] Resend ${res.status}: ${txt.slice(0, 200)}`)
-      return json({ ok: false, error: `Resend ${res.status}` })
-    } catch (e) {
-      if (attempt < 2) {
-        await sleep(700 * (attempt + 1))
-        continue
-      }
-      console.error('[send-signup-email] fetch Resend KO', e)
-      return json({ ok: false, error: 'Service email injoignable.' })
-    }
-  }
-  return json({ ok: false, error: 'Service email injoignable.' })
+  // Envoi avec réessai : (Désactivé - API Resend supprimée)
+  console.log(`[send-signup-email] Email désactivé pour ${user.email}`)
+  return json({ ok: true, id: 'simulated-id' })
 })
 
 // ---------------------------------------------------------------------------

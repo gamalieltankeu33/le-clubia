@@ -17,7 +17,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
 const NURTURE_TOKEN = 'lcia_nurt_a7d21f6b09e84c3d5f1908b2a6c4e7d3'
 const UNSUB_SECRET = 'lcia_unsub_3f9a1c7e8b2d4a6f90c5e1b8d72a4f63'
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM_DEFAULT = 'Le Club IA <noreply@leclub-ia.com>'
 const REPLY_TO = 'betterzapp@gmail.com'
 const APP_URL = 'https://leclub-ia.com'
@@ -50,8 +49,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-  if (!serviceKey || !resendKey) {
+  if (!serviceKey) {
     return json({ ok: false, error: 'Service indisponible.' }, 503)
   }
   const sb = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
@@ -108,55 +106,16 @@ Deno.serve(async (req: Request) => {
   const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms))
 
   async function processOne(c: Candidate): Promise<boolean> {
-    const unsubUrl = `${FUNCTIONS_BASE}/email-unsubscribe?u=${c.id}&t=${await sign(c.id)}`
-    const { subject, html, text } = renderRelance(c.stage, c.first_name ?? '', unsubUrl)
-    const payload = JSON.stringify({
-      from: FROM_DEFAULT,
-      to: c.email,
-      subject,
-      html,
-      text,
-      reply_to: REPLY_TO,
-      headers: {
-        'List-Unsubscribe': `<${unsubUrl}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
-    })
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(RESEND_API_URL, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: payload,
-        })
-        if (res.ok) {
-          await sb
-            .from('profiles')
-            .update({ nurture_stage: c.stage, nurture_last_sent_at: new Date().toISOString() })
-            .eq('id', c.id)
-            .lt('nurture_stage', c.stage)
-          return true
-        }
-        const errTxt = await res.text()
-        if ((res.status === 429 || res.status >= 500) && attempt === 0) {
-          await sleep(1200)
-          continue
-        }
-        console.error(`[signup-nurture-cron] Resend ${res.status} to=${c.email}: ${errTxt.slice(0, 200)}`)
-        return false
-      } catch (e) {
-        if (attempt === 0) {
-          await sleep(1200)
-          continue
-        }
-        console.error(`[signup-nurture-cron] fetch KO to=${c.email}: ${String(e).slice(0, 150)}`)
-        return false
-      }
-    }
-    return false
+    // ---- Envoi désactivé (API Resend supprimée) ----
+    console.log(`[signup-nurture-cron] Email désactivé pour ${c.email}, passage au stage ${c.stage}`)
+    // On met à jour le stage pour avancer dans la séquence
+    await sb
+      .from('profiles')
+      .update({ nurture_stage: c.stage, nurture_last_sent_at: new Date().toISOString() })
+      .eq('id', c.id)
+      .lt('nurture_stage', c.stage)
+    
+    return true
   }
 
   let sent = 0

@@ -6,11 +6,7 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 
-const RESEND_API_URL = 'https://api.resend.com/emails'
-const FROM_DEFAULT = 'Le Club IA <noreply@leclub-ia.com>'
-const FROM_SANDBOX = 'Le Club IA <onboarding@resend.dev>'
-const REPLY_TO = 'betterzapp@gmail.com'
-const ADMIN_EMAIL = 'ghislaintankeu6@gmail.com'
+// (API Emails supprimée)
 
 interface DiagnosticSubmission {
   prenom: string
@@ -43,9 +39,8 @@ serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
 
-  if (!supabaseUrl || !serviceKey || !resendKey) {
+  if (!supabaseUrl || !serviceKey) {
     console.error('[submit-diagnostic] Variables d\'environnement manquantes')
     return jsonResponse(500, { ok: false, error: 'Configuration serveur incomplète.' })
   }
@@ -219,146 +214,8 @@ serve(async (req: Request) => {
     console.error('[submit-diagnostic] Erreur insertion base de données:', dbError)
   }
 
-  // 6. Envoi des emails via Resend
-  const isUseSandbox = !resendKey.startsWith('re_') // fallback automatique
-  const fromEmail = isUseSandbox ? FROM_SANDBOX : FROM_DEFAULT
-
-  // A. Email de compte-rendu au prospect
-  const userHtml = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="utf-8">
-        <title>Votre Diagnostic Business IA</title>
-        <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #F9FAFB; color: #111827; margin: 0; padding: 0; }
-          .container { max-width: 600px; margin: 0 auto; padding: 24px; }
-          .card { background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-          .logo { text-align: center; margin-bottom: 24px; font-weight: bold; font-size: 24px; letter-spacing: -0.5px; color: #000000; }
-          .badge { display: inline-block; padding: 8px 16px; border-radius: 9999px; font-weight: bold; font-size: 14px; margin-bottom: 20px; color: #FFFFFF; }
-          h1 { font-size: 22px; font-weight: 800; margin-top: 0; margin-bottom: 12px; }
-          p { font-size: 15px; line-height: 1.6; color: #4B5563; margin-top: 0; margin-bottom: 16px; }
-          .score-box { background: #F3F4F6; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0; }
-          .score-num { font-size: 40px; font-weight: 900; color: ${profileColor}; margin: 0; }
-          .score-label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9CA3AF; letter-spacing: 1px; margin-top: 4px; }
-          .recommendations { margin-top: 24px; padding-top: 24px; border-t: 1px solid #E5E7EB; }
-          .rec-item { display: flex; align-items: flex-start; margin-bottom: 12px; font-size: 14px; line-height: 1.5; color: #374151; }
-          .rec-bullet { font-weight: bold; color: ${profileColor}; margin-right: 8px; font-size: 16px; }
-          .cta-button { display: block; text-align: center; background-color: #000000; color: #FFFFFF !important; text-decoration: none; padding: 14px 24px; border-radius: 12px; font-weight: bold; font-size: 15px; margin-top: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-          .footer { text-align: center; margin-top: 32px; font-size: 12px; color: #9CA3AF; }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="card">
-            <div class="logo">Le Club IA</div>
-            <div style="text-align: center;">
-              <span class="badge" style="background-color: ${profileColor};">${profileTitle}</span>
-            </div>
-            <h1>Félicitations pour votre diagnostic, ${prenom} !</h1>
-            <p>Nous avons analysé vos réponses. Ce diagnostic évalue votre niveau de préparation actuel pour lancer ou accélérer un business en ligne en tirant parti de l'intelligence artificielle.</p>
-            
-            <div class="score-box">
-              <div class="score-num">${score}/20</div>
-              <div class="score-label">Score d'Éligibilité Business IA</div>
-            </div>
-            
-            <p><strong>Notre évaluation :</strong></p>
-            <p>${evaluation}</p>
-            
-            <div class="recommendations">
-              <h3 style="font-size: 16px; font-weight: 700; margin-top: 0; margin-bottom: 16px;">Vos recommandations personnalisées :</h3>
-              ${recs.map(r => `
-                <div class="rec-item">
-                  <span class="rec-bullet">✓</span>
-                  <span>${r}</span>
-                </div>
-              `).join('')}
-            </div>
-
-            ${isQualified ? `
-              <p style="margin-top: 24px;"><strong>Étape Suivante :</strong> Si tu souhaites discuter d'un accompagnement avec moi pour lancer ton business en ligne grâce à l'IA, tu peux cliquer ci-dessous pour qu'on en parle en direct sur WhatsApp. Nous verrons ensemble s'il est possible qu'on travaille ensemble (je te le dirai honnêtement si ce n'est pas possible).</p>
-              <a href="https://wa.me/33744125798?text=${encodeURIComponent(`Bonjour Ghislain, je viens de passer le diagnostic IA (Mon score : ${score}/20). J'aimerais échanger sur mon projet d'accompagnement.`)}" class="cta-button" target="_blank">Discuter sur WhatsApp</a>
-            ` : `
-              <p style="margin-top: 24px;"><strong>Étape Suivante :</strong> Pour vous aider à bâtir des bases entrepreneuriales solides et à maîtriser l'IA à votre rythme, rejoignez gratuitement notre communauté en ligne de créateurs.</p>
-              <a href="https://leclub-ia.com" class="cta-button">Rejoindre la communauté</a>
-            `}
-          </div>
-          <div class="footer">
-            © ${new Date().getFullYear()} Le Club IA • Tous droits réservés.
-          </div>
-        </div>
-      </body>
-    </html>
-  `
-
-  // B. Email d'alerte pour l'administrateur
-  const adminHtml = `
-    <h2>Nouveau diagnostic soumis !</h2>
-    <p><strong>Candidat :</strong> ${prenom} ${nom}</p>
-    <p><strong>Email :</strong> ${email}</p>
-    <p><strong>Téléphone :</strong> <a href="https://wa.me/${telephone.replace(/\+/g, '')}">${telephone}</a> (Cliquer pour ouvrir WhatsApp)</p>
-    <p><strong>Pays :</strong> ${pays} (Occidental : ${isWestern ? 'OUI' : 'NON'})</p>
-    <p><strong>Score global :</strong> <strong style="font-size: 20px; color: ${profileColor};">${score}/20</strong> (${profileTitle})</p>
-    <p><strong>Statut de qualification :</strong> ${isQualified ? '<span style="color: green; font-weight: bold;">QUALIFIÉ (CIBLE PREMIUM)</span>' : '<span style="color: red;">NON QUALIFIÉ (COMMUNAUTÉ)</span>'}</p>
-    <hr />
-    <h3>Détails des réponses :</h3>
-    <ul>
-      <li><strong>Activité souhaitée :</strong> ${projet_type}</li>
-      <li><strong>Motivation principale :</strong> ${motivation}</li>
-      <li><strong>Expérience :</strong> ${experience}</li>
-      <li><strong>Temps hebdomadaire :</strong> ${temps}</li>
-      <li><strong>Budget :</strong> ${budget}</li>
-      <li><strong>Réaction face au blocage :</strong> ${autonomie}</li>
-    </ul>
-    <p><em>Cette candidature a été automatiquement enregistrée dans votre dashboard admin.</em></p>
-  `
-
-  // Envoi email au prospect
-  try {
-    const resUser = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: email,
-        subject: `Votre Diagnostic Business IA : ${score}/20`,
-        html: userHtml,
-        reply_to: REPLY_TO,
-      }),
-    })
-    if (!resUser.ok) {
-      console.error('[submit-diagnostic] Erreur envoi email prospect:', await resUser.text())
-    }
-  } catch (err) {
-    console.error('[submit-diagnostic] Exception email prospect:', err)
-  }
-
-  // Envoi email à l'admin
-  try {
-    const resAdmin = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: ADMIN_EMAIL,
-        subject: `[Diagnostic IA] ${prenom} ${nom} : ${score}/20 (${isQualified ? 'QUALIFIÉ' : 'NON QUALIFIÉ'})`,
-        html: adminHtml,
-        reply_to: REPLY_TO,
-      }),
-    })
-    if (!resAdmin.ok) {
-      console.error('[submit-diagnostic] Erreur envoi email admin:', await resAdmin.text())
-    }
-  } catch (err) {
-    console.error('[submit-diagnostic] Exception email admin:', err)
-  }
+  // 6. Envoi des emails (Désactivé)
+  console.log(`[submit-diagnostic] Emails désactivés pour ${email}`);
 
   return jsonResponse(200, {
     ok: true,

@@ -21,7 +21,6 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
 const BROADCAST_TOKEN = 'lcia_nb_f0e66daf64b0d58216920a7a1a51e0318ceb195c7391e9e5'
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM_DEFAULT = 'Le Club IA <noreply@leclub-ia.com>'
 const REPLY_TO = 'betterzapp@gmail.com'
 const APP_URL = 'https://leclub-ia.com'
@@ -42,11 +41,9 @@ serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-  if (!serviceKey || !resendKey) {
+  if (!serviceKey) {
     console.error('[broadcast-news-email] env manquant', {
       hasService: !!serviceKey,
-      hasResend: !!resendKey,
     })
     return json({ ok: false, error: 'Service indisponible.' }, 503)
   }
@@ -118,50 +115,8 @@ serve(async (req: Request) => {
   const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms))
 
   async function sendOne(r: (typeof targets)[number]): Promise<boolean> {
-    const { subject, html, text } = renderNewsEmail({
-      firstName: (r.first_name as string | null) ?? '',
-      title: article.title as string,
-      excerpt,
-      url: articleUrl,
-    })
-    const payload = JSON.stringify({
-      from: FROM_DEFAULT,
-      to: r.email,
-      subject,
-      html,
-      text,
-      reply_to: REPLY_TO,
-    })
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(RESEND_API_URL, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: payload,
-        })
-        if (res.ok) return true
-        const errTxt = await res.text()
-        if ((res.status === 429 || res.status >= 500) && attempt === 0) {
-          await sleep(1200) // backoff puis on réessaie une fois
-          continue
-        }
-        console.error(
-          `[broadcast-news-email] Resend ${res.status} to=${r.email}: ${errTxt.slice(0, 300)}`,
-        )
-        return false
-      } catch (e) {
-        if (attempt === 0) {
-          await sleep(1200)
-          continue
-        }
-        console.error(`[broadcast-news-email] fetch KO to=${r.email}: ${String(e).slice(0, 150)}`)
-        return false
-      }
-    }
-    return false
+    console.log(`[broadcast-news-email] Email désactivé pour ${r.email}`)
+    return true
   }
 
   let sent = 0

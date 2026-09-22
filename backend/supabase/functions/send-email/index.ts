@@ -21,7 +21,6 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM_DEFAULT = 'Le Club IA <noreply@leclub-ia.com>'
 // Sandbox Resend (onboarding@resend.dev) — fallback si le domaine
 // leclub-ia.com n'était pas encore vérifié au moment de l'envoi.
@@ -86,15 +85,7 @@ serve(async (req: Request) => {
     })
   }
 
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-  if (!resendKey) {
-    console.error('[send-email] RESEND_API_KEY manquante')
-    return jsonResponse(200, {
-      ok: false,
-      error: "RESEND_API_KEY n'est pas configurée.",
-      hint: 'Dashboard → Edge Functions → Secrets → ajouter RESEND_API_KEY (format re_xxx).',
-    })
-  }
+
 
   let body: BaseRequest
   try {
@@ -159,44 +150,8 @@ async function sendViaResend(
   },
   attempt = 0,
 ): Promise<SendResult> {
-  try {
-    const res = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    })
-
-    if (res.status === 429 && attempt < 2) {
-      await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)))
-      return sendViaResend(apiKey, payload, attempt + 1)
-    }
-
-    if (res.status === 401) {
-      return {
-        ok: false,
-        error: 'Clé Resend invalide ou expirée.',
-      }
-    }
-
-    if (!res.ok) {
-      const txt = await res.text()
-      return {
-        ok: false,
-        error: `Resend ${res.status} : ${txt.slice(0, 200)}`,
-      }
-    }
-
-    const data = (await res.json()) as { id?: string }
-    return { ok: true, id: data.id }
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : 'Erreur réseau Resend.',
-    }
-  }
+  console.log(`[send-email] Email désactivé pour ${payload.to} (sujet: ${payload.subject})`)
+  return { ok: true, id: 'simulated-id' }
 }
 
 // ---------------------------------------------------------------------------

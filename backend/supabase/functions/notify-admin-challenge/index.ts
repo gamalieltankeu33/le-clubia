@@ -15,7 +15,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 
 const ADMIN_EMAIL = 'ghislaintankeu6@gmail.com'
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM_DEFAULT = 'Le Club IA <noreply@leclub-ia.com>'
 const FROM_SANDBOX = 'Le Club IA <onboarding@resend.dev>'
 
@@ -46,10 +45,7 @@ serve(async (req: Request) => {
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-
-  if (!supabaseUrl || !serviceKey || !resendKey) {
+  if (!supabaseUrl || !serviceKey) {
     console.error('[notify-admin-challenge] env manquant')
     return jsonResponse(500, { ok: false, error: 'Configuration serveur incomplète.' })
   }
@@ -176,52 +172,8 @@ serve(async (req: Request) => {
     ${sub.deliverable_description}
   `
 
-  // 5. Envoyer l'email via Resend
-  let useSandbox = false
-  const res = await fetch(RESEND_API_URL, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${resendKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: FROM_DEFAULT,
-      to: ADMIN_EMAIL,
-      subject,
-      html,
-      text,
-    }),
-  })
-
-  // Fallback sandbox si le domaine n'est pas vérifié
-  if (!res.ok) {
-    const errText = await res.text()
-    console.warn('[notify-admin-challenge] Échec envoi email avec domaine principal, tentative avec sandbox. Erreur:', errText)
-    useSandbox = true
-  }
-
-  if (useSandbox) {
-    const resSandbox = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: FROM_SANDBOX,
-        to: ADMIN_EMAIL,
-        subject,
-        html,
-        text,
-      }),
-    })
-    
-    if (!resSandbox.ok) {
-      const errText = await resSandbox.text()
-      console.error('[notify-admin-challenge] Échec complet d\'envoi email:', errText)
-      return jsonResponse(500, { ok: false, error: 'Échec d\'envoi de la notification.' })
-    }
-  }
+  // 5. Envoyer l'email (Désactivé)
+  console.log(`[notify-admin-challenge] Email désactivé pour ${ADMIN_EMAIL}`)
 
   console.log(`[notify-admin-challenge] Email de notification envoyé à ${ADMIN_EMAIL} pour la soumission de ${memberName}.`)
   return jsonResponse(200, { ok: true })

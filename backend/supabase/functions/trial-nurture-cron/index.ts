@@ -19,7 +19,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
 const NURTURE_TOKEN = 'lcia_trial_5d8e9a2c1f7b34a690cf48ed25b78fa1'
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM = 'Le Club IA <noreply@leclub-ia.com>'
 const REPLY_TO = 'betterzapp@gmail.com'
 const APP_URL = 'https://leclub-ia.com'
@@ -48,8 +47,8 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-  if (!serviceKey || !resendKey) {
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  if (!serviceKey) {
     return json({ ok: false, error: 'Service indisponible.' }, 503)
   }
   const sb = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
@@ -113,53 +112,19 @@ Deno.serve(async (req: Request) => {
   const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms))
 
   async function processOne(c: Candidate): Promise<boolean> {
-    const { subject, html, text } = renderTrialEmail(c.stage, {
-      firstName: c.first_name ?? '',
-      periodEndIso: c.period_end,
-    })
-    const payload = JSON.stringify({
-      from: FROM,
-      to: c.email,
-      subject,
-      html,
-      text,
-      reply_to: REPLY_TO,
-    })
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(RESEND_API_URL, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: payload,
-        })
-        if (res.ok) {
-          await sb
-            .from('subscriptions')
-            .update({
-              trial_nurture_stage: c.stage,
-              trial_nurture_last_sent_at: new Date().toISOString(),
-            })
-            .eq('id', c.sub_id)
-            .lt('trial_nurture_stage', c.stage)
-          return true
-        }
-        const errTxt = await res.text()
-        if ((res.status === 429 || res.status >= 500) && attempt === 0) {
-          await sleep(1200)
-          continue
-        }
-        console.error(`[trial-nurture-cron] Resend ${res.status} to=${c.email}: ${errTxt.slice(0, 200)}`)
-        return false
-      } catch (e) {
-        if (attempt === 0) { await sleep(1200); continue }
-        console.error(`[trial-nurture-cron] fetch KO to=${c.email}: ${String(e).slice(0, 150)}`)
-        return false
-      }
-    }
-    return false
+    // ---- Envoi désactivé (API Resend supprimée) ----
+    console.log(`[trial-nurture-cron] Email désactivé pour ${c.email}, passage au stage ${c.stage}`)
+    
+    await sb
+      .from('subscriptions')
+      .update({
+        trial_nurture_stage: c.stage,
+        trial_nurture_last_sent_at: new Date().toISOString(),
+      })
+      .eq('id', c.sub_id)
+      .lt('trial_nurture_stage', c.stage)
+      
+    return true
   }
 
   let sent = 0

@@ -5,7 +5,6 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
-const RESEND_API_URL = 'https://api.resend.com/emails'
 const FROM_DEFAULT = 'Gamaliel - Le Club IA <noreply@leclub-ia.com>'
 const REPLY_TO = 'betterzapp@gmail.com'
 const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/LtTDYyQ2YZVERhAEsGTaJX?mode=gi_t'
@@ -28,9 +27,8 @@ interface Candidature {
 Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
 
-  if (!serviceKey || !resendKey) {
+  if (!serviceKey) {
     return new Response(JSON.stringify({ ok: false, error: 'Service indisponible' }), {
       status: 503,
       headers: { 'Content-Type': 'application/json' },
@@ -68,33 +66,17 @@ Deno.serve(async (req: Request) => {
     const ageHours = (now - new Date(c.created_at).getTime()) / 3_600_000
 
     if (ageHours >= thresholdHours) {
-      const emailContent = renderBlueprintEmail(c.prenom || 'Participant', nextStage)
+      // ---- Envoi désactivé (API Resend supprimée) ----
+      console.log(`[blueprint-nurture-cron] Email désactivé pour ${c.email}, passage au stage ${nextStage}`)
       
-      const resendResp = await fetch(RESEND_API_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: FROM_DEFAULT,
-          reply_to: REPLY_TO,
-          to: [c.email],
-          subject: emailContent.subject,
-          html: emailContent.html,
-        }),
-      })
-
-      if (resendResp.ok) {
-        sentCount++
-        await sb
-          .from('accompagnement_candidatures')
-          .update({
-            nurture_stage: nextStage,
-            last_nurture_at: new Date().toISOString(),
-          })
-          .eq('id', c.id)
-      }
+      sentCount++
+      await sb
+        .from('accompagnement_candidatures')
+        .update({
+          nurture_stage: nextStage,
+          last_nurture_at: new Date().toISOString(),
+        })
+        .eq('id', c.id)
     }
   }
 

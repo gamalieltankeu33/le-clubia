@@ -143,54 +143,9 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // 6. Envoi du welcome — best-effort, on ne fait pas planter
-  // l'activation si l'email échoue.
-  const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
-  let emailSent = false
-  if (resendKey && target.email) {
-    const { subject, html, text } = renderWelcomeTrial({
-      firstName: target.first_name ?? '',
-      periodEndIso: periodEnd.toISOString(),
-    })
-    const payload = JSON.stringify({
-      from: FROM,
-      to: target.email,
-      subject,
-      html,
-      text,
-      reply_to: REPLY_TO,
-    })
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const resp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: payload,
-        })
-        if (resp.ok) {
-          emailSent = true
-          break
-        }
-        const errTxt = await resp.text()
-        if ((resp.status === 429 || resp.status >= 500) && attempt < 2) {
-          await sleep(700 * (attempt + 1))
-          continue
-        }
-        console.error(`[admin-activate-trial] Resend ${resp.status}: ${errTxt.slice(0, 200)}`)
-        break
-      } catch (e) {
-        if (attempt < 2) {
-          await sleep(700 * (attempt + 1))
-          continue
-        }
-        console.error('[admin-activate-trial] fetch Resend KO', e)
-      }
-    }
-  }
+  // 6. Envoi du welcome (Désactivé - API Resend supprimée)
+  const emailSent = false
+  console.log(`[admin-activate-trial] Email désactivé pour ${target.email}`)
 
   console.log(
     `[admin-activate-trial] activated trial for ${email} by admin ${caller.email} — email_sent=${emailSent}`,

@@ -21,6 +21,7 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
     { name: 'Formations', path: '/app/formations' },
     { name: 'Communauté', path: '/app/communaute' },
     { name: 'Événements', path: '/app/events' },
+    { name: 'Ressources', path: '/app/ressources' },
   ]
 
   return (
@@ -79,9 +80,6 @@ export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => vo
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/challenges' })}>
                 Challenges
-              </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/ressources' })}>
-                Ressources
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/actualites' })}>
                 Actualités

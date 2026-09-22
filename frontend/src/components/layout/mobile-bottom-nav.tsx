@@ -4,6 +4,7 @@ import {
   CalendarDays,
   GraduationCap,
   Home,
+  Library,
   MessagesSquare,
   User,
   type LucideIcon,
@@ -45,6 +46,12 @@ const TABS: NavTab[] = [
     label: 'Formations',
     icon: GraduationCap,
     matchPrefix: '/app/formations',
+  },
+  {
+    to: '/app/ressources',
+    label: 'Ressources',
+    icon: Library,
+    matchPrefix: '/app/ressources',
   },
 ]
 

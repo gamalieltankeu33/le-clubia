@@ -17,7 +17,6 @@
 | Icônes                | Lucide                                                      |
 | Backend               | Supabase (Postgres + Auth + Storage + Edge Functions Deno)  |
 | Paiements             | Stripe (Checkout + Customer Portal + Webhooks)              |
-| Emails                | Resend                                                      |
 | Hébergement           | Vercel (frontend) + Supabase (backend natif)                |
 
 ---
@@ -109,20 +108,13 @@ Les variables d'env Stripe restent dans `backend/.env.example` à titre de
 placeholder pour quand on intègrera la solution mobile money — mais Stripe
 ne sera pas utilisé en production.
 
-### 3. Resend — emails transactionnels
-
-1. Crée un compte sur https://resend.com
-2. Vérifie ton domaine d'envoi (ou utilise leur domaine de test pour démarrer)
-3. **API Keys → Create** → `RESEND_API_KEY`
-
----
 
 ## Variables d'environnement
 
 Deux fichiers `.env.example` sont fournis :
 
 - `frontend/.env.example` — variables exposées au navigateur (préfixées `VITE_`)
-- `backend/.env.example` — variables serveur (Edge Functions, secrets Stripe, Resend…)
+- `backend/.env.example` — variables serveur (Edge Functions, secrets Stripe...)
 
 **Pour démarrer**, copie-les en `.env` (sans `.example`) et remplis-les. Aucun
 `.env` ne doit être commit (le `.gitignore` les exclut).
