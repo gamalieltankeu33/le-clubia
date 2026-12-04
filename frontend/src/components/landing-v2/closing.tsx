@@ -48,7 +48,7 @@ export function LevelQuiz() {
               </span>
               <Link
                 to={LINKS.start}
-                aria-label="Commencer"
+                aria-label="Commencer gratuitement"
                 className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--lv-line)] hover:border-neutral-400"
               >
                 <ArrowRight className="size-4" />
@@ -212,7 +212,7 @@ export function Footer({ themePref, onThemeChange }: { themePref: ThemePref; onT
       title: 'Compte',
       links: [
         { label: 'Se connecter', to: LINKS.login },
-        { label: 'Commencer', to: LINKS.start },
+        { label: 'Commencer gratuitement', to: LINKS.start },
       ],
     },
     {

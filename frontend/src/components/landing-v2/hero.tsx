@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BRAND, HERO } from '@/data/landing'
-import { PRICING, eurToFcfaLabel } from '@/data/pricing'
+import { FROM_PRICE_LABEL, PRICING, eurToFcfaLabel } from '@/data/pricing'
 import { Container, CtaButton, PaymentNote } from './ui'
 import { usePrefersReducedMotion } from './hooks'
 
@@ -93,7 +93,7 @@ export function Hero() {
         <div className="mt-10 flex w-full flex-col items-center gap-3 sm:w-auto">
           <CtaButton withPrice className="w-full sm:w-auto sm:min-w-80" />
           <p className="text-sm text-[var(--lv-muted)]">
-            soit environ {eurToFcfaLabel(PRICING.fromPrice)} {PRICING.fromPriceNote}
+            Gratuit pour commencer. Le Club complet {FROM_PRICE_LABEL} (≈ {eurToFcfaLabel(PRICING.fromPrice)}).
           </p>
           <PaymentNote className="text-xs" />
         </div>

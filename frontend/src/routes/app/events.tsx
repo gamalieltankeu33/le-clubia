@@ -20,6 +20,10 @@ import { supabase } from '@/lib/supabase'
 import type { Database, EventType } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 import { VideoEmbed } from '@/components/shared/video-embed'
+import {
+  useIsGuestFormationUser,
+  ClubMemberLockedScreen,
+} from '@/components/shared/premium-lock'
 
 type Event = Database['public']['Tables']['events']['Row']
 
@@ -126,9 +130,14 @@ function escapeIcs(s: string): string {
 }
 
 function EventsPage() {
+  const isGuest = useIsGuestFormationUser()
   const allowed = useRequireAuth({ requireOnboarded: true })
   const [replayEvent, setReplayEvent] = useState<Event | null>(null)
   const [activeTab, setActiveTab] = useState<'all' | 'upcoming' | 'replays' | 'coaching'>('all')
+
+  if (isGuest) {
+    return <ClubMemberLockedScreen featureName="les Événements et Replays" />
+  }
 
   const upcomingQuery = useQuery({
     queryKey: ['member-events-upcoming'],

@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Clock,
   GraduationCap,
+  Link2,
   Lock,
   PlayCircle,
   Users,
@@ -15,10 +16,14 @@ import {
 import { deriveProgressInfo } from '@/lib/use-formation-progress'
 import {
   ChallengeLockBadge,
+  GuestFormationUnlockedBadge,
   PremiumLockBadge,
   useIsChallengeUser,
+  useIsGuestFormationUser,
   useIsTrialUser,
 } from '@/components/shared/premium-lock'
+import { useAuthStore } from '@/stores/auth-store'
+import { copyFormationInviteLink } from '@/lib/formation-invite'
 import { cn } from '@/lib/utils'
 import { CoverImage } from './cover-image'
 import { ProgressTube } from './progress-tube'
@@ -35,11 +40,18 @@ export interface FormationCardData extends Formation {
 }
 
 export function FormationCard({ formation }: { formation: FormationCardData }) {
+  const isAdmin = useAuthStore((s) => s.isAdmin)()
   const isTrial = useIsTrialUser()
   const isChallenge = useIsChallengeUser()
+  const isGuest = useIsGuestFormationUser()
+  const enrolledFormationIds = useAuthStore((s) => s.enrolledFormationIds)
+
+  const isGuestEnrolled = isGuest && (formation.is_enrolled || enrolledFormationIds.includes(formation.id))
+  const isFree = Boolean(formation.is_free)
+  const lockedForGuest = isGuest && !isGuestEnrolled && !isFree
   const lockedForTrial = Boolean(formation.is_premium && isTrial)
   const lockedForChallenge = Boolean(isChallenge && !formation.is_challenge_allowed)
-  const locked = lockedForTrial || lockedForChallenge
+  const locked = lockedForTrial || lockedForChallenge || lockedForGuest
 
   const derived = deriveProgressInfo({
     completed: formation.completed_count,
@@ -74,17 +86,44 @@ export function FormationCard({ formation }: { formation: FormationCardData }) {
       {status === 'completed' && <CompletedRibbon />}
       {locked && <LockedOverlay />}
 
-      <CoverImage src={formation.cover_image_url} alt={formation.title} />
+      <div className="relative">
+        <CoverImage src={formation.cover_image_url} alt={formation.title} />
+        {isAdmin && formation.invite_token && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              void copyFormationInviteLink(formation.invite_token!, formation.title)
+            }}
+            title="Copier le lien d'accès invité"
+            className="absolute top-2.5 right-2.5 z-10 rounded-full bg-black/60 p-1.5 text-white/80 backdrop-blur-md transition-all hover:bg-black/90 hover:text-white hover:scale-105 active:scale-95 shadow-md"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-[var(--primary)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--primary)]">
             {formation.category}
           </span>
-          {lockedForChallenge ? (
+          {isFree && isGuest ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+              Gratuit
+            </span>
+          ) : lockedForChallenge ? (
             <ChallengeLockBadge />
           ) : lockedForTrial ? (
             <PremiumLockBadge />
+          ) : isGuestEnrolled ? (
+            <GuestFormationUnlockedBadge />
+          ) : lockedForGuest ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-600">
+              <Lock className="h-3 w-3" />
+              Club IA
+            </span>
           ) : (
             <StatusBadge status={status} />
           )}

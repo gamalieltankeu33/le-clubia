@@ -22,8 +22,10 @@ import type { Resource } from '@/lib/database.types'
 import { MarkdownRenderer } from '@/components/coach/markdown-renderer'
 import {
   ChallengeLockedScreen,
+  ClubMemberLockedScreen,
   PremiumLockedScreen,
   useIsChallengeUser,
+  useIsGuestFormationUser,
   useIsTrialUser,
 } from '@/components/shared/premium-lock'
 import { cn } from '@/lib/utils'
@@ -44,11 +46,16 @@ async function fetchResource(id: string): Promise<Resource | null> {
 }
 
 function ResourceDetailPage() {
+  const isGuest = useIsGuestFormationUser()
   const { id } = Route.useParams()
   const navigate = useNavigate()
   const router = useRouter()
   const isTrial = useIsTrialUser()
   const isChallenge = useIsChallengeUser()
+
+  if (isGuest) {
+    return <ClubMemberLockedScreen featureName="les Ressources" />
+  }
 
   const query = useQuery({
     queryKey: ['resource-detail', id],

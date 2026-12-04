@@ -29,6 +29,7 @@ import { VerifiedBadge } from '@/components/verified-badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useConfirm } from '@/hooks/use-confirm'
+import { ClubMemberLockedScreen, useIsGuestFormationUser } from '@/components/shared/premium-lock'
 import { 
   fetchUserConversations, 
   fetchConversationMessages, 
@@ -50,10 +51,15 @@ export const Route = createFileRoute('/app/messages')({
 })
 
 function MessagesPage() {
+  const isGuestFormation = useIsGuestFormationUser()
   const { conv: selectedConvIdFromUrl } = Route.useSearch()
   const currentUser = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
   const { confirm, ConfirmDialog } = useConfirm()
+
+  if (isGuestFormation) {
+    return <ClubMemberLockedScreen featureName="la messagerie privée" />
+  }
 
   const [activeConvId, setActiveConvId] = useState<string | undefined>(selectedConvIdFromUrl)
   const [searchQuery, setSearchQuery] = useState('')

@@ -1,223 +1,168 @@
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import {
-  Briefcase,
-  CalendarDays,
-  GraduationCap,
-  LayoutDashboard,
-  Library,
-  LogOut,
-  MessageSquare,
-  Newspaper,
-  Trophy,
-  Users,
-  type LucideIcon,
-} from 'lucide-react'
+import { useState } from 'react'
+import { Link, useLocation } from '@tanstack/react-router'
+import { ChevronDown, Lock, MoreHorizontal, Shield, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
-import { AvatarDisplay } from '@/components/avatar-display'
 import { BrandLogo } from '@/components/brand-logo'
-import { NAV_GROUPS } from './nav-items'
+import { useIsFreeAccount } from '@/components/shared/premium-lock'
+import { MAIN_NAV, MORE_NAV, type NavItem } from './nav-items'
 
-interface AdminNavItem {
-  to: string
-  label: string
-  icon: LucideIcon
-  /** matchPrefix permet de garder le lien actif sur les sous-routes (ex: /new, /$id) */
-  matchPrefix?: string
-}
-
-const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { to: '/app/admin', label: 'Tableau de bord', icon: LayoutDashboard },
-  {
-    to: '/app/admin/candidatures',
-    label: 'Blueprint IA',
-    icon: Briefcase,
-    matchPrefix: '/app/admin/candidatures',
-  },
-  {
-    to: '/app/admin/formations',
-    label: 'Formations',
-    icon: GraduationCap,
-    matchPrefix: '/app/admin/formations',
-  },
-  {
-    to: '/app/admin/challenges',
-    label: 'Challenges',
-    icon: Trophy,
-    matchPrefix: '/app/admin/challenges',
-  },
-  {
-    to: '/app/admin/ressources',
-    label: 'Ressources',
-    icon: Library,
-    matchPrefix: '/app/admin/ressources',
-  },
-  {
-    to: '/app/admin/actualites',
-    label: 'Actualités',
-    icon: Newspaper,
-    matchPrefix: '/app/admin/actualites',
-  },
-  { to: '/app/admin/members', label: 'Membres', icon: Users },
-  {
-    to: '/app/admin/community',
-    label: 'Communauté',
-    icon: MessageSquare,
-    matchPrefix: '/app/admin/community',
-  },
-  { to: '/app/admin/classement', label: 'Classement', icon: Trophy },
-  { to: '/app/admin/events', label: 'Événements', icon: CalendarDays },
-]
-
+/**
+ * Barre latérale principale : toujours la même, sur toutes les pages.
+ * Desktop : fixe à gauche. Mobile : affichée dans le tiroir.
+ */
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const profile = useAuthStore((s) => s.profile)
-  const user = useAuthStore((s) => s.user)
+  const { pathname, searchStr } = useLocation()
   const isAdmin = useAuthStore((s) => s.isAdmin)()
-  const signOut = useAuthStore((s) => s.signOut)
+  const isFree = useIsFreeAccount()
+  const moreActive = MORE_NAV.some((i) => pathname.startsWith(i.matchPrefix))
+  const [moreOpen, setMoreOpen] = useState(moreActive)
 
-  const fullName =
-    [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') ||
-    user?.email ||
-    'Membre'
-
-  async function handleSignOut() {
-    await signOut()
-    navigate({ to: '/auth' })
-  }
+  const here = pathname + (searchStr || '')
 
   return (
-    <div className="flex h-full w-full flex-col bg-white/70 backdrop-blur-md">
-      {/* Logo + badge admin */}
-      <div className="flex items-center gap-2 px-6 py-8">
-        <Link to="/app/dashboard" onClick={onNavigate} className="inline-flex transition-transform hover:scale-[1.02]">
+    <div className="flex h-full w-full flex-col bg-[var(--card)]">
+      <div className="flex h-16 shrink-0 items-center px-5">
+        <Link to="/app/dashboard" onClick={onNavigate} className="inline-flex">
           <BrandLogo size="sm" variant="primary" asLink={false} />
         </Link>
-        {isAdmin && (
-          <span className="ml-auto rounded-full bg-[var(--noir)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--or)] ring-1 ring-[var(--or)]/40">
-            Admin
-          </span>
-        )}
       </div>
 
-      {/* Navigation principale */}
-      <nav className="flex-1 overflow-y-auto px-4 py-2 space-y-6">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.title}>
-            <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--muted-foreground)] opacity-60">
-              {group.title}
-            </p>
-            <ul className="space-y-1.5">
-              {group.items.map((item) => {
-                const active = pathname === item.to
-                return (
-                  <li key={item.to}>
-                    <Link
-                      id={`nav-${item.to.split('/').pop()}`}
-                      to={item.to}
-                      onClick={onNavigate}
-                      className={cn(
-                        'group relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300',
-                        active
-                          ? 'bg-[var(--primary)] text-white shadow-lg shadow-[var(--primary)]/20'
-                          : 'text-[var(--foreground)] hover:bg-[var(--primary)]/5 hover:text-[var(--primary)]',
-                      )}
-                    >
-                      <item.icon
-                        className={cn(
-                          'h-[18px] w-[18px] shrink-0 transition-colors',
-                          active
-                            ? 'text-white'
-                            : 'text-[var(--muted-foreground)] group-hover:text-[var(--primary)]',
-                        )}
-                      />
-                      {item.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        ))}
+      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-3 pb-4">
+        <ul className="space-y-1">
+          {MAIN_NAV.map((item) => {
+            const active = pathname.startsWith(item.matchPrefix)
+            return (
+              <li key={item.to}>
+                <MainLink item={item} active={active} locked={isFree && !item.free} onNavigate={onNavigate} />
+                {active && item.children && (
+                  <ul className="mb-2 ml-5 mt-1 space-y-0.5 border-l border-[var(--border)] pl-3">
+                    {item.children.map((sub) => {
+                      const subActive = here === sub.href
+                      return (
+                        <li key={sub.href}>
+                          <Link
+                            to={sub.href}
+                            onClick={onNavigate}
+                            className={cn(
+                              'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+                              subActive
+                                ? 'font-semibold text-[var(--primary)]'
+                                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+                            )}
+                          >
+                            <sub.icon className="h-3.5 w-3.5 shrink-0" />
+                            {sub.label}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </li>
+            )
+          })}
 
-        {/* Section Admin (visible uniquement si admin) */}
-        {isAdmin && (
-          <>
-            <p className="mt-8 px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--or-deep)] opacity-80">
-              Administration
-            </p>
-            <ul className="space-y-1.5">
-              {ADMIN_NAV_ITEMS.map((item) => {
-                const active = item.matchPrefix
-                  ? pathname.startsWith(item.matchPrefix)
-                  : pathname === item.to
-                return (
+          <li>
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+            >
+              <MoreHorizontal className="h-[18px] w-[18px] shrink-0" />
+              <span className="flex-1 text-left">Plus</span>
+              <ChevronDown className={cn('h-4 w-4 transition-transform', moreOpen && 'rotate-180')} />
+            </button>
+            {moreOpen && (
+              <ul className="mt-1 space-y-1">
+                {MORE_NAV.map((item) => (
                   <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      onClick={onNavigate}
-                      className={cn(
-                        'group relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300',
-                        active
-                          ? 'bg-[var(--or)] text-[var(--noir)] shadow-lg shadow-[var(--or-deep)]/30'
-                          : 'text-[var(--foreground)] hover:bg-[var(--or)]/10 hover:text-[var(--or-deep)]',
-                      )}
-                    >
-                      <item.icon
-                        className={cn(
-                          'h-[18px] w-[18px] shrink-0 transition-colors',
-                          active
-                            ? 'text-[var(--noir)]'
-                            : 'text-[var(--muted-foreground)] group-hover:text-[var(--or-deep)]',
-                        )}
-                      />
-                      {item.label}
-                    </Link>
+                    <MainLink
+                      item={item}
+                      active={pathname.startsWith(item.matchPrefix)}
+                      locked={isFree && !item.free}
+                      onNavigate={onNavigate}
+                    />
                   </li>
-                )
-              })}
-            </ul>
-          </>
-        )}
+                ))}
+              </ul>
+            )}
+          </li>
+
+          {isAdmin && (
+            <li className="pt-2">
+              <Link
+                to="/app/admin"
+                onClick={onNavigate}
+                className={cn(
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                  pathname.startsWith('/app/admin')
+                    ? 'bg-[var(--or)] text-[var(--noir)]'
+                    : 'text-[var(--or-deep)] hover:bg-[var(--or)]/10',
+                )}
+              >
+                <Shield className="h-[18px] w-[18px] shrink-0" />
+                Administration
+              </Link>
+            </li>
+          )}
+        </ul>
       </nav>
 
-      {/* Bas : profil + déconnexion */}
-      <div className="mt-auto border-t border-[var(--border)] p-4">
-        <Link
-          to="/app/profil"
-          onClick={onNavigate}
-          className={cn(
-            'flex items-center gap-3 rounded-2xl p-3 transition-all duration-300',
-            pathname === '/app/profil'
-              ? 'bg-[var(--primary)]/5 border border-[var(--primary)]/10'
-              : 'hover:bg-[var(--secondary)] border border-transparent',
-          )}
-        >
-          <AvatarDisplay
-            avatarUrl={profile?.avatar_url}
-            firstName={profile?.first_name}
-            lastName={profile?.last_name}
-            email={user?.email}
-            isVerified={profile?.is_verified ?? false}
-            size="md"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold tracking-tight">{fullName}</p>
-            <p className="flex items-center gap-1 text-[11px] font-medium text-[var(--muted-foreground)]">
-              Mon profil
-            </p>
-          </div>
-        </Link>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--muted-foreground)] transition-all hover:bg-red-50 hover:text-red-600"
-        >
-          <LogOut className="h-4 w-4" />
-          Se déconnecter
-        </button>
-      </div>
+      {isFree && (
+        <div className="m-3 rounded-2xl border border-[var(--border)] bg-[var(--secondary)] p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--muted-foreground)]">
+            <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
+            Compte gratuit
+          </p>
+          <p className="mt-1.5 text-sm font-semibold leading-snug">
+            Débloque tous les programmes, les lives et la communauté.
+          </p>
+          <Link
+            to="/abonnement"
+            onClick={onNavigate}
+            className="mt-3 flex items-center justify-center rounded-xl bg-[var(--primary)] px-3 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+          >
+            Rejoindre Le Club
+          </Link>
+        </div>
+      )}
     </div>
+  )
+}
+
+function MainLink({
+  item,
+  active,
+  locked,
+  onNavigate,
+}: {
+  item: NavItem
+  active: boolean
+  locked: boolean
+  onNavigate?: () => void
+}) {
+  return (
+    <Link
+      to={item.to}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+        active
+          ? 'bg-[var(--primary)]/10 text-[var(--primary)]'
+          : 'text-[var(--foreground)] hover:bg-[var(--secondary)]',
+      )}
+    >
+      <item.icon
+        className={cn(
+          'h-[18px] w-[18px] shrink-0',
+          active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]',
+        )}
+      />
+      <span className="flex-1 truncate">{item.label}</span>
+      {locked && <Lock className="h-3.5 w-3.5 text-[var(--muted-foreground)]/70" aria-label="Réservé aux membres" />}
+    </Link>
   )
 }

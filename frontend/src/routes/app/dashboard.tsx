@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import {
   ArrowRight,
+  Crown,
   GraduationCap,
   Library,
   MessagesSquare,
@@ -17,6 +18,7 @@ import { MyPointsCard } from '@/components/community/my-points-card'
 import { NextEventCard } from '@/components/events/next-event-card'
 import { OnboardingGuide } from '@/components/onboarding/onboarding-guide'
 import { WelcomeBlock } from '@/components/dashboard/welcome-block'
+import { useIsGuestFormationUser } from '@/components/shared/premium-lock'
 
 export const Route = createFileRoute('/app/dashboard')({
   component: DashboardPage,
@@ -64,11 +66,113 @@ function DashboardPage() {
   const profile = useAuthStore((s) => s.profile)
   const user = useAuthStore((s) => s.user)
   const openCoach = useCoachStore((s) => s.openPanel)
+  const isGuestFormation = useIsGuestFormationUser()
 
   const firstName =
     profile?.first_name?.trim() ||
     user?.email?.split('@')[0] ||
     'membre'
+
+  if (isGuestFormation) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+        <Reveal>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/60 px-3 py-1 text-xs font-semibold text-emerald-800 mb-3">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                Compte gratuit
+              </div>
+              <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl text-[var(--foreground)]">
+                Bienvenue, {firstName} <span className="serif-accent italic">👋</span>
+              </h1>
+              <p className="mt-2 max-w-xl text-base text-[var(--muted-foreground)]">
+                Commence par les formations gratuites et parcours le programme de toutes les autres.
+                Tu débloques le reste quand tu veux.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <Link
+                to="/app/formations"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white shadow-md transition-all hover:brightness-110"
+              >
+                <GraduationCap className="h-4 w-4" />
+                Voir les formations
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Formation en cours */}
+        <section className="mt-10">
+          <Reveal delay={0.1}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display text-xs font-bold uppercase tracking-[0.2em] text-[var(--muted-foreground)] opacity-70">
+                Ta formation en cours
+              </h2>
+            </div>
+          </Reveal>
+          <Reveal delay={0.2} distance={15}>
+            <ResumeFormationCard />
+          </Reveal>
+        </section>
+
+        {/* Carte VIP d'upgrade vers Le Club IA */}
+        <Reveal delay={0.3} distance={20}>
+          <section className="mt-12 overflow-hidden rounded-3xl border border-[var(--border)] bg-gradient-to-br from-white via-primary/[0.02] to-amber-50/30 p-8 shadow-sm">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-xl">
+                <div className="inline-flex items-center gap-2 rounded-full bg-amber-100/80 px-3 py-1 text-xs font-semibold text-amber-900 border border-amber-200 mb-4">
+                  <Crown className="h-3.5 w-3.5 text-amber-700" />
+                  Passe au niveau supérieur
+                </div>
+                <h3 className="font-display text-2xl font-bold tracking-tight text-[var(--foreground)]">
+                  Envie de débloquer tout l'écosystème Le Club IA ?
+                </h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  Ton compte gratuit ouvre les formations offertes. En rejoignant Le Club IA, tu accèdes à tout le catalogue, au Coach IA 24/7, aux ateliers en direct et à la communauté.
+                </p>
+                <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[var(--muted-foreground)]">
+                  <li className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                    +10 formations IA exclusives & mises à jour
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                    Coach IA intelligent disponible 24/7
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                    Masterclasses et Q&A en direct chaque semaine
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                    Échange & opportunités au sein du club
+                  </li>
+                </ul>
+              </div>
+              <div className="shrink-0 flex flex-col gap-3">
+                <Link
+                  to="/abonnement"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[var(--primary)]/20 transition-all hover:scale-[1.02]"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Rejoindre Le Club IA
+                </Link>
+                <Link
+                  to="/app/formations"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+                >
+                  Continuer avec le compte gratuit
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

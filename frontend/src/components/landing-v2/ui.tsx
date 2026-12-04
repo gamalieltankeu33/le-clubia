@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { LINKS } from '@/data/landing'
-import { FROM_PRICE_LABEL, PRICING } from '@/data/pricing'
+import { PRICING } from '@/data/pricing'
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn('mx-auto w-full max-w-6xl px-5 sm:px-8', className)}>{children}</div>
@@ -45,14 +45,15 @@ export function SectionHeader({
 }
 
 /**
- * Bouton « Commencer ».
+ * Bouton « Commencer gratuitement » : crée un compte gratuit (catalogue
+ * visible, formations gratuites ouvertes). `withPrice` est conservé pour
+ * les appels existants mais n'affiche plus le prix.
  * - `accent` : bleu en relief (hero, prix, dernier appel)
  * - `dark`   : noir en relief (barre de navigation)
  * - `light`  : blanc en relief (sur fond sombre)
  */
 export function CtaButton({
   variant = 'accent',
-  withPrice = false,
   size = 'lg',
   className,
 }: {
@@ -73,7 +74,7 @@ export function CtaButton({
         className,
       )}
     >
-      {withPrice ? `Commencer ${FROM_PRICE_LABEL}` : 'Commencer'}
+      Commencer gratuitement
       {size === 'lg' && <ArrowRight aria-hidden className="size-5 transition-transform group-hover:translate-x-0.5" />}
     </Link>
   )

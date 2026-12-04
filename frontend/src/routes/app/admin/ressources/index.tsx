@@ -94,6 +94,44 @@ function AdminResourcesListPage() {
     deleteMutation.mutate(resource)
   }
 
+  const togglePublishMutation = useMutation({
+    mutationFn: async ({ id, is_published }: { id: string; is_published: boolean }) => {
+      const { error } = await supabase
+        .from('resources')
+        .update({ is_published })
+        .eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: (_, variables) => {
+      toast.success(
+        variables.is_published
+          ? 'Ressource publiée et visible par les membres !'
+          : 'Ressource passée en brouillon.',
+      )
+      queryClient.invalidateQueries({ queryKey: ['admin-resources'] })
+      queryClient.invalidateQueries({ queryKey: ['member-resources'] })
+    },
+    onError: () => toast.error('Impossible de modifier le statut.'),
+  })
+
+  const publishAllMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from('resources')
+        .update({ is_published: true })
+        .eq('is_published', false)
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Toutes les ressources ont été publiées avec succès !')
+      queryClient.invalidateQueries({ queryKey: ['admin-resources'] })
+      queryClient.invalidateQueries({ queryKey: ['member-resources'] })
+    },
+    onError: () => toast.error('Impossible de publier les ressources.'),
+  })
+
+  const unpublishedCount = (query.data ?? []).filter((r) => !r.is_published).length
+
   return (
     <div className="mx-auto max-w-6xl px-6 py-10 lg:py-14">
       <motion.div
@@ -116,12 +154,28 @@ function AdminResourcesListPage() {
             outils de ta bibliothèque.
           </p>
         </div>
-        <Button asChild>
-          <Link to="/app/admin/ressources/new">
-            <Plus className="h-4 w-4" />
-            Créer une ressource
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {unpublishedCount > 0 && (
+            <Button
+              variant="outline"
+              onClick={() => publishAllMutation.mutate()}
+              disabled={publishAllMutation.isPending}
+              className="border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              {publishAllMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                'Tout publier (' + unpublishedCount + ' brouillons)'
+              )}
+            </Button>
+          )}
+          <Button asChild>
+            <Link to="/app/admin/ressources/new">
+              <Plus className="h-4 w-4" />
+              Créer une ressource
+            </Link>
+          </Button>
+        </div>
       </motion.div>
 
       {/* Toolbar */}
@@ -224,16 +278,29 @@ function AdminResourcesListPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span
+                        <button
+                          type="button"
+                          onClick={() =>
+                            togglePublishMutation.mutate({
+                              id: r.id,
+                              is_published: !r.is_published,
+                            })
+                          }
+                          disabled={togglePublishMutation.isPending}
+                          title={
+                            r.is_published
+                              ? 'Cliquer pour passer en brouillon (masquer aux abonnés)'
+                              : 'Cliquer pour publier (rendre visible aux abonnés)'
+                          }
                           className={cn(
-                            'rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
+                            'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-all hover:scale-105 active:scale-95 disabled:opacity-50 cursor-pointer',
                             r.is_published
                               ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
-                              : 'bg-[var(--secondary)] text-[var(--muted-foreground)]',
+                              : 'border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
                           )}
                         >
-                          {r.is_published ? 'Publiée' : 'Brouillon'}
-                        </span>
+                          {r.is_published ? 'Publiée' : 'Brouillon (cliquer pour publier)'}
+                        </button>
                         {needsMigration && (
                           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800">
                             À migrer en PDF

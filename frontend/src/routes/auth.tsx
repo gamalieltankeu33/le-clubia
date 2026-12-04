@@ -60,7 +60,11 @@ function AuthPage() {
     // transitoire ferait croire à tort qu'un membre actif n'est pas membre.
     // Le useEffect ci-dessous re-déclenche dès que `profile` arrive.
     if (!state.profile) return
-    const target = nextRouteAfterAuth(state.profile, state.subscription)
+    const target = nextRouteAfterAuth(
+      state.profile,
+      state.subscription,
+      state.hasFormationAccess(),
+    )
     if (!target) return
     navigate({ to: target })
   }, [navigate])
@@ -157,7 +161,9 @@ function AuthPage() {
           }
         }
         toast.success(
-          'Compte créé ! Il ne reste plus qu’à finaliser ton paiement.',
+          desiredPlanId
+            ? 'Compte créé ! Il ne reste plus qu’à finaliser ton paiement.'
+            : 'Compte créé ! Bienvenue dans Le Club IA.',
           { duration: 5000 },
         )
       }
