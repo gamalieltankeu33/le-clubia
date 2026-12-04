@@ -97,7 +97,7 @@ export function Pricing() {
         </SectionTitle>
 
         <div className="lv-reveal lv-receipt-wrap mx-auto mt-14 max-w-xl">
-          <div className="lv-receipt px-6 py-9 sm:px-10">
+          <div className="lv-receipt lv-light px-6 py-9 sm:px-10">
             <div className="flex items-center justify-between border-b border-dashed border-neutral-300 pb-3">
               <Eyebrow>Article</Eyebrow>
               <Eyebrow>Inclus</Eyebrow>
@@ -162,7 +162,7 @@ export function Guarantee() {
         <div className="lv-reveal">
           {/* Aperçu du certificat */}
           <figure aria-label="Aperçu du certificat" className="lv-cert-frame rounded-[22px] p-3 shadow-[0_24px_50px_-20px_rgb(0_0_0/0.35)] sm:p-4">
-            <div className="relative overflow-hidden rounded-[12px] bg-white px-5 py-7 sm:px-8 sm:py-8">
+            <div className="lv-light relative overflow-hidden rounded-[12px] bg-white px-5 py-7 sm:px-8 sm:py-8">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold">{BRAND.name}</p>

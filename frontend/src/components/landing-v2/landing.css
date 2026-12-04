@@ -10,7 +10,10 @@
   --lv-line: #ececec;
   --lv-card: #fafafa;
   --lv-paper: #f3f6fc;
-  background: #fff;
+  --lv-on-ink: #fff;
+  --lv-surface: #fff;
+  --lv-bg: #fff;
+  background: var(--lv-bg);
   color: var(--lv-ink);
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
@@ -53,7 +56,7 @@ html:has(.lv) {
 }
 .lv-btn-dark {
   background: var(--lv-ink-2);
-  color: #fff;
+  color: var(--lv-on-ink);
   box-shadow:
     0 2px 0 0 #000,
     inset 0 1px 0 0 rgb(255 255 255 / 0.14);
@@ -76,7 +79,7 @@ html:has(.lv) {
 }
 .lv-btn-light {
   background: #fff;
-  color: var(--lv-ink);
+  color: #171717;
   box-shadow:
     0 3px 0 0 #d4d4d4,
     inset 0 -1px 0 0 #e5e5e5;
@@ -375,4 +378,131 @@ html:has(.lv) {
    56 px sur téléphone, jusqu'à 88 px sur grand écran. */
 .lv .lv-section {
   padding-block: clamp(3.5rem, 2.4rem + 4.6vw, 5.5rem);
+}
+
+/* Option active du sélecteur de thème */
+.lv .lv-switch-on {
+  background: var(--lv-surface);
+}
+
+/* ══ Mode sombre ══════════════════════════════════════════════════════
+   Activé par le sélecteur en bas de page (Système / Clair / Sombre).
+   Le ticket de prix et le certificat restent sur « papier » clair (.lv-light). */
+.lv[data-theme='dark'] {
+  color-scheme: dark;
+  --lv-accent: #3b82f6;
+  --lv-accent-dark: #1e40af;
+  --lv-accent-soft: rgb(59 130 246 / 0.14);
+  --lv-ink: #ededed;
+  --lv-ink-2: #f5f5f5;
+  --lv-on-ink: #111;
+  --lv-muted: rgb(237 237 237 / 0.64);
+  --lv-line: #262626;
+  --lv-card: #161616;
+  --lv-surface: #1b1b1b;
+  --lv-bg: #0f0f0f;
+}
+html:has(.lv[data-theme='dark']) {
+  background: #0f0f0f;
+}
+
+/* Îlots « papier » : on y garde les couleurs du mode clair */
+.lv[data-theme='dark'] .lv-light {
+  --lv-ink: #171717;
+  --lv-muted: rgb(23 23 23 / 0.68);
+  --lv-line: #ececec;
+  --lv-accent: #2563eb;
+  color: var(--lv-ink);
+}
+
+/* Couleurs fixes des utilitaires, transposées en sombre (hors îlots papier) */
+.lv[data-theme='dark'] .bg-white:not(.lv-light, .lv-light *) {
+  background-color: var(--lv-surface);
+}
+.lv[data-theme='dark'] .bg-white\/90 {
+  background-color: rgb(15 15 15 / 0.85);
+}
+.lv[data-theme='dark'] .bg-neutral-200:not(.lv-light *) {
+  background-color: #2e2e2e;
+}
+.lv[data-theme='dark'] :is(.border-neutral-300, .border-neutral-400):not(.lv-light *) {
+  border-color: #3a3a3a;
+}
+.lv[data-theme='dark'] :is(.bg-neutral-300, .bg-neutral-400):not(.lv-light *) {
+  background-color: #3a3a3a;
+}
+.lv[data-theme='dark'] .text-neutral-500 {
+  color: #a3a3a3;
+}
+.lv[data-theme='dark'] .hover\:bg-stone-100:hover {
+  background-color: #222;
+}
+.lv[data-theme='dark'] .hover\:border-neutral-300:hover,
+.lv[data-theme='dark'] .hover\:border-neutral-400:hover {
+  border-color: #444;
+}
+
+/* Composants */
+.lv[data-theme='dark'] .lv-chip {
+  border-color: #2e2e2e;
+  background: linear-gradient(180deg, #222, #171717);
+  box-shadow: 0 2px 0 0 #2a2a2a;
+}
+.lv[data-theme='dark'] .lv-btn-dark {
+  box-shadow:
+    0 2px 0 0 #9a9a9a,
+    inset 0 1px 0 0 rgb(255 255 255 / 0.6);
+}
+.lv[data-theme='dark'] .lv-journey-card {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(59 130 246 / 0.14), transparent 60%),
+    linear-gradient(180deg, #1b1b1b, #141414);
+}
+.lv[data-theme='dark'] .lv-gradient-num {
+  background-image: linear-gradient(180deg, #93c5fd 0%, var(--lv-accent) 60%, #1e3a8a 100%);
+}
+.lv[data-theme='dark'] .lv-range::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--lv-accent) 0%,
+    var(--lv-accent) var(--fill),
+    #333 var(--fill),
+    #333 100%
+  );
+}
+.lv[data-theme='dark'] .lv-range::-moz-range-track {
+  background: #333;
+}
+.lv[data-theme='dark'] .lv-range::-webkit-slider-thumb,
+.lv[data-theme='dark'] .lv-range::-moz-range-thumb {
+  border-color: #0f0f0f;
+}
+.lv[data-theme='dark'] .lv-illu {
+  background:
+    radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.2px) 0 0 / 10px 10px,
+    #161616;
+}
+.lv[data-theme='dark'] .lv-sketch {
+  background: #222;
+}
+.lv[data-theme='dark'] .lv-receipt-wrap {
+  filter: drop-shadow(0 16px 32px rgb(0 0 0 / 0.5));
+}
+.lv[data-theme='dark'] .lv-dark-band {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* Le changement de thème se fait en douceur */
+.lv,
+.lv .lv-section {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+/* Signature à l'encre bleu nuit : éclaircie sur fond sombre */
+.lv[data-theme='dark'] .lv-signature {
+  filter: invert(1) hue-rotate(180deg) brightness(1.1);
+}
+.lv[data-theme='dark'] .lv-switch-on {
+  background: #333;
 }

@@ -6,6 +6,7 @@ import { Method, Journey30, Support } from './program'
 import { Journey90, Pricing, Guarantee } from './offer'
 import { LevelQuiz, Founders, Faq, FinalCta, Footer } from './closing'
 import { useAllowZoomOnLanding, useRevealOnScroll } from './hooks'
+import { useLandingTheme } from './theme'
 
 /**
  * Nouvelle landing du Club IA (parcours de 90 jours).
@@ -14,9 +15,10 @@ import { useAllowZoomOnLanding, useRevealOnScroll } from './hooks'
 export function LandingPage() {
   useRevealOnScroll()
   useAllowZoomOnLanding()
+  const theme = useLandingTheme()
 
   return (
-    <div className="lv min-h-screen font-sans antialiased">
+    <div className="lv min-h-screen font-sans antialiased" data-theme={theme.resolved}>
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow"
@@ -39,7 +41,7 @@ export function LandingPage() {
         <Faq />
         <FinalCta />
       </main>
-      <Footer />
+      <Footer themePref={theme.pref} onThemeChange={theme.setPref} />
     </div>
   )
 }

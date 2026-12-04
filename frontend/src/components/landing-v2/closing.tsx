@@ -4,6 +4,8 @@ import { ArrowRight, Plus, Quote } from 'lucide-react'
 import { BRAND, FAQ, FAQ_TITLE, FINAL_CTA, FOUNDERS, LEVELS, LINKS, whatsappHref } from '@/data/landing'
 import { PRICING, eurToFcfaLabel } from '@/data/pricing'
 import { Container, CtaButton, MaybeTodo, PaymentNote, SectionTitle, Todo } from './ui'
+import { ThemeSwitch } from './theme-switch'
+import type { ThemePref } from './theme'
 
 // ── 4.11 Où en es-tu avec l'IA ? ─────────────────────────────────────
 export function LevelQuiz() {
@@ -127,7 +129,7 @@ export function Founders() {
                     width={993}
                     height={389}
                     loading="lazy"
-                    className="h-20 w-auto"
+                    className="lv-signature h-20 w-auto"
                   />
                   <p className="mt-1 text-sm text-[var(--lv-muted)]">
                     {FOUNDERS.people[0].name} · {FOUNDERS.people[0].role}
@@ -197,7 +199,7 @@ export function FinalCta() {
   )
 }
 
-export function Footer() {
+export function Footer({ themePref, onThemeChange }: { themePref: ThemePref; onThemeChange: (v: ThemePref) => void }) {
   const cols = [
     {
       title: 'Apprendre',
@@ -265,6 +267,7 @@ export function Footer() {
           <p>
             © {BRAND.copyrightYear} {BRAND.name}
           </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
           <nav aria-label="Liens légaux">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               <li>
@@ -284,6 +287,8 @@ export function Footer() {
               </li>
             </ul>
           </nav>
+            <ThemeSwitch value={themePref} onChange={onThemeChange} />
+          </div>
         </div>
       </Container>
     </footer>
