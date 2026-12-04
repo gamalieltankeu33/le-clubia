@@ -9,9 +9,9 @@ const QUERY = '(prefers-color-scheme: dark)'
 function readPref(): ThemePref {
   try {
     const v = localStorage.getItem(STORAGE_KEY)
-    return v === 'light' || v === 'dark' ? v : 'system'
+    return v === 'dark' || v === 'system' ? v : 'light'
   } catch {
-    return 'system'
+    return 'light'
   }
 }
 
@@ -23,7 +23,8 @@ function subscribeSystem(cb: () => void) {
 
 /**
  * Thème de la landing (n'affecte pas l'espace membre).
- * Le choix est gardé dans le navigateur ; « Système » suit le réglage du téléphone ou de l'ordinateur.
+ * Clair par défaut. Le visiteur peut passer en Sombre ou Système (qui suit le réglage
+ * du téléphone ou de l'ordinateur) ; son choix est gardé dans le navigateur.
  */
 export function useLandingTheme() {
   const [pref, setPrefState] = useState<ThemePref>(readPref)
@@ -36,7 +37,8 @@ export function useLandingTheme() {
   const setPref = useCallback((next: ThemePref) => {
     setPrefState(next)
     try {
-      if (next === 'system') localStorage.removeItem(STORAGE_KEY)
+      // Clair = défaut : rien à mémoriser.
+      if (next === 'light') localStorage.removeItem(STORAGE_KEY)
       else localStorage.setItem(STORAGE_KEY, next)
     } catch {
       /* stockage indisponible (navigation privée) : le choix vaut pour la visite */
