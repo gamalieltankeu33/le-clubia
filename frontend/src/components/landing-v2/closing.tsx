@@ -11,7 +11,7 @@ export function LevelQuiz() {
   const o = LEVELS.options[choice]
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="lv-section">
       <Container>
         <SectionTitle className="lv-reveal">{LEVELS.title}</SectionTitle>
 
@@ -74,7 +74,7 @@ export function LevelQuiz() {
 // ── 4.12 Le mot des fondateurs ───────────────────────────────────────
 export function Founders() {
   return (
-    <section className="py-24 sm:py-32">
+    <section className="lv-section">
       <Container>
         <SectionTitle className="lv-reveal">{FOUNDERS.title}</SectionTitle>
         <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
@@ -147,7 +147,7 @@ export function Founders() {
 // ── 4.13 FAQ ─────────────────────────────────────────────────────────
 export function Faq() {
   return (
-    <section id="faq" className="py-24 sm:py-32">
+    <section id="faq" className="lv-section">
       <Container className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div className="lv-reveal lg:sticky lg:top-28 lg:self-start">
           <SectionTitle>{FAQ_TITLE}</SectionTitle>

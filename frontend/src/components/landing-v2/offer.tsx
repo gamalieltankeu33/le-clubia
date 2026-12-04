@@ -10,7 +10,7 @@ export function Journey90() {
   const baseId = useId()
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="lv-section">
       <Container>
         <SectionHeader
           title={
@@ -90,7 +90,7 @@ export function Journey90() {
 // ── 4.9 Ce qui est inclus et le prix (façon ticket de caisse) ────────
 export function Pricing() {
   return (
-    <section id="prix" className="bg-[var(--lv-card)] py-24 sm:py-32">
+    <section id="prix" className="lv-section bg-[var(--lv-card)]">
       <Container>
         <SectionTitle className="lv-reveal text-center">
           Tout ce qui est inclus, <span className="text-[var(--lv-accent)]">{FROM_PRICE_LABEL}</span>
@@ -152,7 +152,7 @@ export function Guarantee() {
   )
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="lv-section">
       <Container className="grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div className="lv-reveal">
           <SectionTitle className="lg:text-5xl">{GUARANTEE.title}</SectionTitle>

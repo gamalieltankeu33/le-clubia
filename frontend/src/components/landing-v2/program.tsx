@@ -7,8 +7,8 @@ import { Container, Eyebrow, SectionHeader, SectionTitle } from './ui'
 export function Method() {
   const last = METHOD.loop.length - 1
   return (
-    <section className="py-24 sm:py-32">
-      <Container className="max-w-4xl text-center">
+    <section className="lv-section">
+      <Container className="max-w-5xl text-center">
         <div className="lv-reveal">
           <SectionTitle>{METHOD.title}</SectionTitle>
           <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-[var(--lv-muted)] sm:text-lg">
@@ -16,12 +16,12 @@ export function Method() {
           </p>
         </div>
 
-        <ol className="mt-16 space-y-1 sm:mt-24">
+        <ol className="mt-10 sm:mt-14">
           {METHOD.loop.map((line, i) => (
             <li
               key={line}
-              className={`lv-reveal lv-h text-[1.75rem] leading-[1.12] sm:text-5xl lg:text-6xl ${
-                i === last ? 'mt-5 text-[var(--lv-accent)] sm:mt-8' : ''
+              className={`lv-reveal lv-h text-[1.75rem] leading-[1.08] sm:text-5xl lg:text-6xl ${
+                i === last ? 'mt-3 text-[var(--lv-accent)] sm:mt-5' : ''
               }`}
               style={{ transitionDelay: `${i * 90}ms` }}
             >
@@ -30,7 +30,7 @@ export function Method() {
           ))}
         </ol>
 
-        <p className="lv-reveal mx-auto mt-12 max-w-md text-[var(--lv-muted)] sm:mt-16">{METHOD.closing}</p>
+        <p className="lv-reveal mx-auto mt-6 max-w-md text-[var(--lv-muted)] sm:mt-8">{METHOD.closing}</p>
       </Container>
     </section>
   )
@@ -50,7 +50,7 @@ export function Journey30() {
   const fill = `${((day - 1) / (TOTAL_DAYS - 1)) * 100}%`
 
   return (
-    <section id="programme" aria-labelledby={ids.title} className="py-24 sm:py-32">
+    <section id="programme" aria-labelledby={ids.title} className="lv-section">
       <Container>
         <SectionHeader
           id={ids.title}
@@ -145,7 +145,7 @@ export function Journey30() {
           </div>
         </div>
 
-        <p className="lv-reveal mx-auto mt-8 max-w-2xl text-center text-[var(--lv-muted)]">{JOURNEY_30.after}</p>
+        <p className="lv-reveal mx-auto mt-5 max-w-2xl text-center text-sm text-[var(--lv-muted)] sm:text-base">{JOURNEY_30.after}</p>
       </Container>
     </section>
   )
@@ -237,7 +237,7 @@ function Illustration({ kind }: { kind: SupportIcon }) {
 
 export function Support() {
   return (
-    <section className="py-24 sm:py-32">
+    <section className="lv-section">
       <Container>
         <SectionHeader title={SUPPORT.title} intro={SUPPORT.intro} />
         <ul className="mt-10 grid gap-4 sm:mt-14 md:grid-cols-2 md:gap-5">

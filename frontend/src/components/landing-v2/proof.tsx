@@ -44,7 +44,7 @@ export function Results() {
   const tickerItems = reduced ? RESULTS.ticker : [...RESULTS.ticker, ...RESULTS.ticker]
 
   return (
-    <section id="resultats" className="py-20 sm:py-28">
+    <section id="resultats" className="lv-section">
       <Container>
         <SectionTitle className="lv-reveal text-center">{RESULTS.title}</SectionTitle>
         <ul className="mt-10 grid gap-4 sm:mt-14 md:grid-cols-3">

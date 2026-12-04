@@ -370,3 +370,9 @@ html:has(.lv) {
   gap: 0;
   animation-duration: 45s;
 }
+
+/* Espacement vertical commun à toutes les sections :
+   56 px sur téléphone, jusqu'à 88 px sur grand écran. */
+.lv .lv-section {
+  padding-block: clamp(3.5rem, 2.4rem + 4.6vw, 5.5rem);
+}
