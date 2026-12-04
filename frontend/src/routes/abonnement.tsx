@@ -10,6 +10,7 @@ import {
   fetchActivePricingPlans,
   formatXof,
 } from '@/lib/pricing-queries'
+import { MAKETOU_PLAN_IDS } from '@/lib/maketou'
 import type { PublicPricingPlan } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
@@ -20,6 +21,15 @@ export const Route = createFileRoute('/abonnement')({
 // Fallback si la RPC ne répond pas — garde l'UI utilisable même hors-ligne.
 const FALLBACK_PLANS: PublicPricingPlan[] = [
   {
+    id: 'trial',
+    display_name: 'Plan Découverte',
+    price_xof: 30,
+    duration_months: 1,
+    is_recommended: false,
+    description: 'Goûte au Club pendant 1 mois.',
+    monthly_price_xof: 30,
+  },
+  {
     id: 'trimestrial',
     display_name: 'Plan Progress',
     price_xof: 100,
@@ -27,24 +37,6 @@ const FALLBACK_PLANS: PublicPricingPlan[] = [
     is_recommended: false,
     description: 'Idéal pour lancer ta transformation IA sur 3 mois.',
     monthly_price_xof: 33,
-  },
-  {
-    id: 'semestrial',
-    display_name: 'Plan Master',
-    price_xof: 150,
-    duration_months: 6,
-    is_recommended: true,
-    description: 'La maîtrise totale. Économise 50 € tous les 6 mois.',
-    monthly_price_xof: 25,
-  },
-  {
-    id: 'annual',
-    display_name: 'Plan Premium',
-    price_xof: 230,
-    duration_months: 12,
-    is_recommended: false,
-    description: 'Le meilleur tarif. Maîtrise totale sur 12 mois.',
-    monthly_price_xof: 19,
   },
 ]
 
@@ -95,15 +87,14 @@ function AbonnementPage() {
     staleTime: 5 * 60_000,
   })
 
-  const plans = useMemo(() => {
-    const list = (data && data.length > 0 ? data : FALLBACK_PLANS).slice()
-    // Tri par durée croissante = échelle « bon → mieux → meilleur » de
-    // gauche à droite (trial 1mo → semestrial 6mo → annual 12mo). Le
-    // badge « Recommandé » sur la dernière carte oriente naturellement
-    // l'œil vers l'engagement long.
-    list.sort((a, b) => a.duration_months - b.duration_months)
-    return list
-  }, [data])
+  // Seules les formules vendues via Maketou (1 mois et 3 mois) sont proposées.
+  const plans = useMemo(
+    () =>
+      MAKETOU_PLAN_IDS.map(
+        (id) => data?.find((p) => p.id === id) ?? FALLBACK_PLANS.find((p) => p.id === id)!,
+      ),
+    [data],
+  )
 
   // Économie du Plan Premium (12 mois) vs Plan Progress (3 mois) sur 12 mois.
   const savings = useMemo(() => {

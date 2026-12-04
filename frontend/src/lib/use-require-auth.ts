@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth-store'
 interface RequireAuthOptions {
   /** Si true, redirige vers /onboarding si l'utilisateur ne l'a pas complété. */
   requireOnboarded?: boolean
-  /** Si true, redirige vers /checkout si l'utilisateur n'est pas membre actif (Stripe). */
+  /** Si true, redirige vers /abonnement (choix de formule + paiement) si l'utilisateur n'est pas membre actif. */
   requireMember?: boolean
   /** Si true, redirige vers /app/dashboard si l'utilisateur n'est pas admin. */
   requireAdmin?: boolean
@@ -16,7 +16,7 @@ interface RequireAuthOptions {
  * Hook de garde de route. À appeler en haut d'un composant de page.
  * - Pas authentifié → /auth
  * - requireOnboarded + onboarding pas fini → /onboarding
- * - requireMember + abo pas actif → /checkout
+ * - requireMember + abo pas actif → /abonnement
  * - requireAdmin + pas admin → /app/dashboard
  *
  * Retourne `true` quand l'utilisateur a passé toutes les conditions (sinon
@@ -45,7 +45,7 @@ export function useRequireAuth(opts: RequireAuthOptions = {}): boolean {
       const active =
         subscription?.status === 'active' || subscription?.status === 'trialing'
       if (!active && !isAdmin) {
-        navigate({ to: '/en-attente-validation' })
+        navigate({ to: '/abonnement' })
         return
       }
     }

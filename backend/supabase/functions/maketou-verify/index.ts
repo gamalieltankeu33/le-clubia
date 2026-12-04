@@ -17,21 +17,13 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
-
-const MAKETOU_BASE_URL = 'https://api.maketou.net'
+import { applyCart, fetchCart } from '../_shared/maketou.ts'
 
 interface VerifyBody {
   userId?: string
   cartId?: string | null
 }
 
-interface MaketouCartStatus {
-  id: string
-  status: 'waiting_payment' | 'completed' | 'abandoned' | 'payment_failed'
-  paymentId?: string
-  customerInfo?: Record<string, unknown>
-  meta?: Record<string, unknown>
-}
 
 serve(async (req: Request) => {
   const preflight = handleCorsPreflight(req)
@@ -92,7 +84,6 @@ serve(async (req: Request) => {
 
   // -------- 3. Récupère le cartId à vérifier ----------------------------
   let cartId = body.cartId || null
-  let pendingSubId: string | null = null
 
   if (!cartId) {
     // Pas de cartId explicite → on prend la dernière sub incomplete
@@ -114,136 +105,29 @@ serve(async (req: Request) => {
       return json({ status: 'unknown', message: 'Aucun paiement en attente trouvé.' })
     }
     cartId = pending.maketou_cart_id
-    pendingSubId = pending.id
   }
 
-  // -------- 4. GET cart status sur Maketou ------------------------------
-  let maketouResp: Response
-  try {
-    maketouResp = await fetch(`${MAKETOU_BASE_URL}/api/v1/stores/cart/${cartId}`, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        Accept: 'application/json',
-      },
-    })
-  } catch (e) {
-    console.error('[maketou-verify] fetch Maketou KO', e)
-    return json({ error: 'Service de paiement injoignable.' }, 502)
+  // -------- 4. Lit le panier chez Maketou -------------------------------
+  const res = await fetchCart(apiKey, cartId!)
+  if (!res.ok) {
+    if (res.status === 404) return json({ status: 'unknown', message: res.message })
+    if (res.status === 429) return json({ status: 'pending', cartId })
+    return json({ error: res.message }, res.status)
   }
+  const cart = res.cart
 
-  if (maketouResp.status === 404) {
-    return json({ status: 'unknown', message: 'Panier introuvable.' })
-  }
-  if (!maketouResp.ok) {
-    const text = await maketouResp.text()
-    console.error(`[maketou-verify] Maketou status=${maketouResp.status} body=${text}`)
-    return json({ error: 'Erreur lors de la vérification.' }, 502)
-  }
-
-  let cart: MaketouCartStatus
-  try {
-    cart = (await maketouResp.json()) as MaketouCartStatus
-  } catch (e) {
-    console.error('[maketou-verify] réponse Maketou non-JSON', e)
-    return json({ error: 'Réponse paiement invalide.' }, 502)
-  }
-
-  // -------- 5. Sécurité : meta.userId doit matcher --------------------
-  // Empêche un user A de "réclamer" un panier d'un user B en passant
-  // son cartId au verify.
-  const metaUserId = cart.meta && typeof cart.meta === 'object' ? (cart.meta as any).userId : null
+  // -------- 5. Sécurité : le panier doit appartenir à l'utilisateur -----
+  // Empêche un user A de "réclamer" le panier d'un user B.
+  const metaUserId = cart.meta && typeof cart.meta === 'object' ? cart.meta.userId : null
   if (!metaUserId || metaUserId !== user.id) {
-    console.warn(
-      `[maketou-verify] cart ${cartId} meta.userId=${metaUserId} ne matche pas user=${user.id}`,
-    )
+    console.warn(`[maketou-verify] cart ${cartId} meta.userId=${metaUserId} ≠ user=${user.id}`)
     return json({ error: 'Panier non rattaché à ton compte.' }, 403)
   }
 
-  const metaPlanId = (cart.meta as any).planId as 'semestrial' | 'trimestrial' | 'trial' | undefined
-
-  // -------- 6. Branchement selon status ---------------------------------
-  if (cart.status === 'completed') {
-    // Récupère la durée + prix + display_name du plan
-    const planId = metaPlanId || 'semestrial'
-    const { data: plan } = await adminClient
-      .from('pricing_plans')
-      .select('display_name, price_xof, duration_months')
-      .eq('id', planId)
-      .maybeSingle()
-
-    const durationMonths =
-      plan?.duration_months ??
-      (planId === 'trial' ? 1 : planId === 'trimestrial' ? 3 : 6)
-
-    const periodStart = new Date()
-    const periodEnd = new Date(periodStart)
-    periodEnd.setMonth(periodEnd.getMonth() + durationMonths)
-
-    // Si on a une sub `incomplete` correspondante → on la passe `active`.
-    // Sinon (cas du verify direct sans pendingSubId connu) → on cherche
-    // par maketou_cart_id.
-    if (!pendingSubId) {
-      const { data: matched } = await adminClient
-        .from('subscriptions')
-        .select('id')
-        .eq('maketou_cart_id', cartId)
-        .eq('user_id', user.id)
-        .maybeSingle()
-      pendingSubId = matched?.id ?? null
-    }
-
-    if (pendingSubId) {
-      const { error: updErr } = await adminClient
-        .from('subscriptions')
-        .update({
-          status: 'active',
-          plan_id: planId,
-          current_period_start: periodStart.toISOString(),
-          current_period_end: periodEnd.toISOString(),
-        })
-        .eq('id', pendingSubId)
-      if (updErr) {
-        console.error('[maketou-verify] update subscription KO', updErr)
-        return json({ error: "Impossible d'activer ton abonnement." }, 500)
-      }
-    } else {
-      // Aucune sub pré-créée trouvée → on en crée une directement
-      // (cas dégradé, ex : insert au checkout avait échoué).
-      const { error: insErr } = await adminClient.from('subscriptions').insert({
-        user_id: user.id,
-        plan: 'member',
-        plan_id: planId,
-        status: 'active',
-        maketou_cart_id: cartId,
-        current_period_start: periodStart.toISOString(),
-        current_period_end: periodEnd.toISOString(),
-      })
-      if (insErr) {
-        console.error('[maketou-verify] insert subscription KO', insErr)
-        return json({ error: "Impossible d'activer ton abonnement." }, 500)
-      }
-    }
-
-    // -------- 7. Email de bienvenue (envoi DIRECT Resend) ---------------
-    // (Désactivé)
-
-
-    return json({ status: 'activated', cartId, planId })
-  }
-
-  if (cart.status === 'waiting_payment') {
-    return json({ status: 'pending', cartId })
-  }
-
-  // payment_failed / abandoned
-  if (pendingSubId) {
-    await adminClient
-      .from('subscriptions')
-      .update({ status: 'unpaid' })
-      .eq('id', pendingSubId)
-  }
-  return json({ status: 'failed', cartId, maketouStatus: cart.status })
+  // -------- 6. Active (idempotent) selon le statut ----------------------
+  const result = await applyCart(adminClient, cart)
+  if (result.status === 'error') return json({ error: result.message }, 500)
+  return json({ ...result, cartId })
 })
 
 

@@ -12,10 +12,14 @@
 //            redirectURL?, meta? }
 //   Réponse 201 : { cart: { id, status, ... }, redirectUrl }
 //
-// Variables d'env requises :
-//   MAKETOU_API_KEY                — clé API de la boutique Maketou
-//   MAKETOU_PRODUCT_ID_ANNUAL      — productDocumentId du plan annuel
-//   MAKETOU_PRODUCT_ID_SEMESTRIAL  — productDocumentId du plan semestriel
+// Variable d'env requise :
+//   MAKETOU_API_KEY — clé API de la boutique Maketou (secret Supabase)
+//
+// Formules : 'trial' (1 mois) et 'trimestrial' (3 mois). Les identifiants
+// publics des produits sont dans ../_shared/maketou.ts.
+//
+// Le panier porte une `webhookUrl` (fonction maketou-webhook) : l'accès est
+// activé même si le client ferme la page avant d'être revenu sur le site.
 //
 // Variables auto-injectées par Supabase :
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY
@@ -25,10 +29,12 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
-
-const MAKETOU_BASE_URL = 'https://api.maketou.net'
-
-type PlanId = 'semestrial' | 'trimestrial' | 'trial'
+import {
+  MAKETOU_BASE_URL,
+  MAKETOU_PRODUCTS,
+  isMaketouPlan,
+  type MaketouPlanId as PlanId,
+} from '../_shared/maketou.ts'
 
 interface CheckoutBody {
   planId: PlanId
@@ -70,11 +76,6 @@ serve(async (req: Request) => {
 
   // -------- 1. Vérification des secrets ---------------------------------
   const apiKey = Deno.env.get('MAKETOU_API_KEY')
-  const productIds: Record<PlanId, string | undefined> = {
-    semestrial: Deno.env.get('MAKETOU_PRODUCT_ID_ANNUAL'),
-    trimestrial: Deno.env.get('MAKETOU_PRODUCT_ID_SEMESTRIAL'),
-    trial: Deno.env.get('MAKETOU_PRODUCT_ID_TRIAL'),
-  }
   if (!apiKey) {
     console.error('[maketou-checkout] MAKETOU_API_KEY manquante')
     return json({ error: 'Paiement temporairement indisponible.' }, 503)
@@ -109,21 +110,24 @@ serve(async (req: Request) => {
     return json({ error: 'Payload JSON invalide.' }, 400)
   }
 
-  if (
-    body.planId !== 'semestrial' &&
-    body.planId !== 'trimestrial' &&
-    body.planId !== 'trial'
-  ) {
-    return json({ error: 'planId invalide (attendu : semestrial | trimestrial | trial).' }, 400)
+  if (!isMaketouPlan(body.planId)) {
+    return json({ error: 'planId invalide (attendu : trial | trimestrial).' }, 400)
   }
   if (!body.email || typeof body.email !== 'string') {
     return json({ error: 'email requis.' }, 400)
   }
 
-  const productDocumentId = productIds[body.planId]
-  if (!productDocumentId) {
-    console.error(`[maketou-checkout] productDocumentId manquant pour ${body.planId}`)
-    return json({ error: 'Configuration produit incomplète. Contacte le support.' }, 503)
+  const productDocumentId = MAKETOU_PRODUCTS[body.planId as PlanId]
+
+  // Retour après paiement : uniquement vers notre propre site (pas de
+  // redirection ouverte). Maketou y ajoute le cartId.
+  let redirectURL: string | undefined
+  try {
+    const origin = req.headers.get('Origin')
+    const target = body.redirectURL ? new URL(body.redirectURL) : null
+    if (target && origin && target.origin === origin) redirectURL = target.toString()
+  } catch {
+    redirectURL = undefined
   }
 
   // Client admin (service role) pour bypass RLS sur la mise à jour de
@@ -156,7 +160,8 @@ serve(async (req: Request) => {
     firstName: body.firstName || 'Membre',
     lastName: body.lastName || 'Le Club IA',
     phone: body.phone,
-    redirectURL: body.redirectURL,
+    redirectURL,
+    webhookUrl: `${supabaseUrl}/functions/v1/maketou-webhook`,
     meta: {
       ...(body.meta || {}),
       userId: user.id,

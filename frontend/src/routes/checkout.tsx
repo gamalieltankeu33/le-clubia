@@ -4,7 +4,7 @@ import { ArrowLeft, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/brand-logo'
 import { useAuthStore } from '@/stores/auth-store'
-import { createChariowCheckout } from '@/lib/chariow'
+import { createMaketouCheckout, isMaketouPlan, MAKETOU_PLAN_LABELS } from '@/lib/maketou'
 import { toast } from 'sonner'
 
 export const Route = createFileRoute('/checkout')({
@@ -17,8 +17,9 @@ function CheckoutPage() {
   const profile = useAuthStore((s) => s.profile)
   const [loading, setLoading] = useState(false)
 
-  // Récupère le plan depuis l'URL (?plan=annual|semestrial|trimestrial|trial)
-  const planId = new URLSearchParams(window.location.search).get('plan') as 'semestrial' | 'trimestrial' | 'annual' | 'trial' | null
+  // Formule : ?plan=trial|trimestrial, sinon celle choisie à l'inscription.
+  const rawPlan = new URLSearchParams(window.location.search).get('plan') ?? profile?.desired_plan_id
+  const planId = isMaketouPlan(rawPlan) ? rawPlan : null
 
   async function handlePayment() {
     if (!user || !planId) {
@@ -28,18 +29,15 @@ function CheckoutPage() {
 
     setLoading(true)
     try {
-      // On transmet la redirectURL — Chariow y renverra le client après
-      // validation de la transaction.
-      const { url } = await createChariowCheckout({
+      // Après paiement, Maketou renvoie le client sur /paiement, qui vérifie
+      // le panier puis l'envoie sur l'onboarding.
+      const { url } = await createMaketouCheckout({
         planId,
         email: user.email!,
         firstName: profile?.first_name || '',
         lastName: profile?.last_name || '',
-        redirectURL: `${window.location.origin}/app/dashboard?payment=success`,
-        meta: { userId: user.id, planId }
       })
 
-      // Redirection vers MakEtoU
       window.location.href = url
     } catch (err: any) {
       console.error(err)
@@ -58,7 +56,14 @@ function CheckoutPage() {
   }, [refreshUserData])
 
   // Si l'utilisateur a déjà un abonnement actif (ou admin), pas besoin de payer !
+  const isInitialized = useAuthStore((s) => s.isInitialized)
+
   useEffect(() => {
+    if (!isInitialized) return
+    if (!user) {
+      navigate({ to: '/auth', search: planId ? ({ plan: planId } as any) : undefined })
+      return
+    }
     const isAdmin = profile?.role === 'admin'
     if (isMember() || isAdmin) {
       toast.success('Votre abonnement est déjà actif !')
@@ -67,9 +72,9 @@ function CheckoutPage() {
     }
 
     if (!planId) {
-      navigate({ to: '/' })
+      navigate({ to: '/abonnement' })
     }
-  }, [isMember, profile, planId, navigate])
+  }, [isInitialized, user, isMember, profile, planId, navigate])
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-6 py-12">
@@ -88,13 +93,7 @@ function CheckoutPage() {
           </h1>
           <p className="mt-3 text-[var(--muted-foreground)]">
             Tu as choisi le <strong className="text-[var(--foreground)] uppercase">
-              {planId === 'annual'
-                ? 'Plan Premium (12 mois)'
-                : planId === 'semestrial'
-                ? 'Plan Master (6 mois)'
-                : planId === 'trimestrial'
-                ? 'Plan Progress (3 mois)'
-                : 'Plan Découverte (1 mois)'}
+              {planId ? MAKETOU_PLAN_LABELS[planId] : ''}
             </strong>.
             Prêt à propulser ton potentiel avec l'IA ?
           </p>
@@ -117,7 +116,7 @@ function CheckoutPage() {
 
             <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-widest">
               <Lock className="h-3.5 w-3.5" />
-              Paiement 100% sécurisé via Chariow
+              Paiement 100% sécurisé via Maketou
             </p>
           </div>
 

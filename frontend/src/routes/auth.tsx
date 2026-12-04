@@ -8,6 +8,7 @@ import { BrandLogo } from '@/components/brand-logo'
 import { PasswordStrengthMeter } from '@/components/password-strength-meter'
 import { useAuthStore } from '@/stores/auth-store'
 import { nextRouteAfterAuth } from '@/lib/auth-redirect'
+import { isMaketouPlan, MAKETOU_PLAN_LABELS } from '@/lib/maketou'
 import { validatePassword } from '@/lib/password-validator'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
@@ -40,14 +41,13 @@ function AuthPage() {
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null)
   const [mfaCode, setMfaCode] = useState('')
 
-  // Plan choisi sur la landing : passé en query param ?plan=semestrial|trimestrial.
+  // Formule choisie avant l'inscription : ?plan=trial|trimestrial.
   // On le mémorise et on l'enregistre dans profiles.desired_plan_id après
   // signup pour que l'admin puisse pré-sélectionner ce plan à l'activation.
   const desiredPlanId = useMemo(() => {
     if (typeof window === 'undefined') return null
     const raw = new URLSearchParams(window.location.search).get('plan')
-    if (raw === 'semestrial' || raw === 'trimestrial' || raw === 'annual') return raw
-    return null
+    return isMaketouPlan(raw) ? raw : null
   }, [])
 
   // Route l'utilisateur authentifié vers /onboarding, /app/dashboard,
@@ -157,7 +157,7 @@ function AuthPage() {
           }
         }
         toast.success(
-          'Compte créé avec succès ! Ton abonnement est en attente de validation.',
+          'Compte créé ! Il ne reste plus qu’à finaliser ton paiement.',
           { duration: 5000 },
         )
       }
@@ -271,11 +271,7 @@ function AuthPage() {
           {desiredPlanId && isSignup && (
             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--primary)]/10 px-3 py-1.5 text-xs font-medium text-[var(--primary)]">
               <Sparkles className="h-3.5 w-3.5" />
-              {desiredPlanId === 'annual'
-                ? 'Plan choisi : Premium — 230 €'
-                : desiredPlanId === 'semestrial'
-                  ? 'Plan choisi : Semestriel — 150 €'
-                  : 'Plan choisi : Trimestriel — 100 €'}
+              Formule choisie : {MAKETOU_PLAN_LABELS[desiredPlanId]}
             </div>
           )}
 
