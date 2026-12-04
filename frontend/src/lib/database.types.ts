@@ -139,6 +139,9 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           whatsapp_number: string | null
+          ai_level: string | null
+          learning_goal: string | null
+          heard_from: string | null
           country: string | null
           interests: string[]
           onboarding_completed: boolean
@@ -164,6 +167,9 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           whatsapp_number?: string | null
+          ai_level?: string | null
+          learning_goal?: string | null
+          heard_from?: string | null
           country?: string | null
           interests?: string[]
           onboarding_completed?: boolean
@@ -189,6 +195,9 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           whatsapp_number?: string | null
+          ai_level?: string | null
+          learning_goal?: string | null
+          heard_from?: string | null
           country?: string | null
           interests?: string[]
           onboarding_completed?: boolean

@@ -38,7 +38,38 @@ const INTERESTS = [
   'Monétisation',
 ] as const
 
-type Step = 1 | 2 | 3 | 4
+// Questionnaire léger : les réponses vont dans profiles (ai_level,
+// learning_goal, heard_from) pour que le back-office analyse les besoins.
+const AI_LEVELS = [
+  'Je débute complètement',
+  "J'utilise ChatGPT de temps en temps",
+  "J'utilise l'IA chaque semaine",
+  "L'IA fait partie de mon travail",
+] as const
+
+const LEARNING_GOALS = [
+  'Gagner du temps au travail',
+  'Lancer un business avec l\'IA',
+  'Créer du contenu',
+  'Trouver un emploi ou changer de métier',
+  'Proposer mes services en freelance',
+  'Comprendre et rester à jour',
+] as const
+
+const HEARD_FROM = [
+  'Instagram',
+  'TikTok',
+  'YouTube',
+  'Facebook',
+  'WhatsApp',
+  'LinkedIn',
+  'Un ami ou un collègue',
+  'Recherche Google',
+  'Autre',
+] as const
+
+type Step = 1 | 2 | 3 | 4 | 5
+const LAST_STEP: Step = 5
 
 function OnboardingPage() {
   const navigate = useNavigate()
@@ -53,6 +84,10 @@ function OnboardingPage() {
   const [whatsappNumber, setWhatsappNumber] = useState('')
   const [country, setCountry] = useState('')
   const [interests, setInterests] = useState<string[]>([])
+  const [aiLevel, setAiLevel] = useState('')
+  const [learningGoal, setLearningGoal] = useState('')
+  const [heardFrom, setHeardFrom] = useState('')
+  const [heardFromOther, setHeardFromOther] = useState('')
   const [saving, setSaving] = useState(false)
 
   // Auth guard + skip si onboarding déjà fini
@@ -74,12 +109,21 @@ function OnboardingPage() {
       if (profile.whatsapp_number) setWhatsappNumber(profile.whatsapp_number)
       if (profile.country) setCountry(profile.country)
       if (profile.interests?.length) setInterests(profile.interests)
+      if (profile.ai_level) setAiLevel(profile.ai_level)
+      if (profile.learning_goal) setLearningGoal(profile.learning_goal)
+      if (profile.heard_from) {
+        if ((HEARD_FROM as readonly string[]).includes(profile.heard_from)) setHeardFrom(profile.heard_from)
+        else {
+          setHeardFrom('Autre')
+          setHeardFromOther(profile.heard_from.replace(/^Autre\s*:\s*/, ''))
+        }
+      }
     }
   }, [profile])
 
-  // Déclenche les confettis au passage à l'étape 4
+  // Déclenche les confettis au passage à la dernière étape
   useEffect(() => {
-    if (step === 4) {
+    if (step === LAST_STEP) {
       const duration = 3 * 1000
       const animationEnd = Date.now() + duration
       const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 }
@@ -139,7 +183,19 @@ function OnboardingPage() {
       return
     }
     if (step === 3) {
+      if (!aiLevel || !learningGoal || !heardFrom) {
+        toast.error('Réponds aux trois questions pour continuer.')
+        return
+      }
+      if (heardFrom === 'Autre' && !heardFromOther.trim()) {
+        toast.error('Dis-nous en quelques mots où tu as entendu parler du Club.')
+        return
+      }
       setStep(4)
+      return
+    }
+    if (step === 4) {
+      setStep(5)
       return
     }
   }
@@ -160,7 +216,7 @@ function OnboardingPage() {
       return
     }
 
-    const payloadWithWhatsApp = {
+    const payload = {
       id: user.id,
       email: user.email ?? '',
       first_name: cleanFirst,
@@ -168,29 +224,14 @@ function OnboardingPage() {
       whatsapp_number: whatsappNumber.trim() || null,
       country: country.trim() || null,
       interests,
+      ai_level: aiLevel || null,
+      learning_goal: learningGoal || null,
+      heard_from:
+        heardFrom === 'Autre' ? `Autre : ${heardFromOther.trim().slice(0, 100)}` : heardFrom || null,
       onboarding_completed: true,
     }
 
-    let { error } = await supabase
-      .from('profiles')
-      .upsert(payloadWithWhatsApp as any, { onConflict: 'id' })
-
-    // Fallback si la migration 0078 n'a pas encore été exécutée sur Supabase prod
-    if (error) {
-      console.warn('Fallback onboarding upsert without whatsapp/country:', error)
-      const payloadFallback = {
-        id: user.id,
-        email: user.email ?? '',
-        first_name: cleanFirst,
-        last_name: cleanLast,
-        interests,
-        onboarding_completed: true,
-      }
-      const fallbackRes = await supabase
-        .from('profiles')
-        .upsert(payloadFallback as any, { onConflict: 'id' })
-      error = fallbackRes.error
-    }
+    const { error } = await supabase.from('profiles').upsert(payload, { onConflict: 'id' })
 
     if (error) {
       console.error('Onboarding save error:', error)
@@ -313,6 +354,48 @@ function OnboardingPage() {
             {step === 3 && (
               <StepWrap key="step3">
                 <StepHeader
+                  title="Dis-nous où tu en es"
+                  subtitle="Trois questions rapides pour te proposer les bons programmes."
+                />
+                <div className="mt-8 space-y-7">
+                  <ChoiceGroup
+                    label="Ton niveau avec l'IA"
+                    options={AI_LEVELS}
+                    value={aiLevel}
+                    onChange={setAiLevel}
+                  />
+                  <ChoiceGroup
+                    label="Ce que tu veux en tirer d'abord"
+                    options={LEARNING_GOALS}
+                    value={learningGoal}
+                    onChange={setLearningGoal}
+                  />
+                  <div>
+                    <ChoiceGroup
+                      label="Comment as-tu connu Le Club IA ?"
+                      options={HEARD_FROM}
+                      value={heardFrom}
+                      onChange={setHeardFrom}
+                    />
+                    {heardFrom === 'Autre' && (
+                      <Input
+                        className="mt-3"
+                        value={heardFromOther}
+                        onChange={(e) => setHeardFromOther(e.target.value)}
+                        placeholder="Par exemple : un podcast, un événement…"
+                        maxLength={100}
+                        autoFocus
+                      />
+                    )}
+                  </div>
+                </div>
+                <NavButtons onBack={handleBack} onNext={handleNext} nextLabel="Continuer" />
+              </StepWrap>
+            )}
+
+            {step === 4 && (
+              <StepWrap key="step4">
+                <StepHeader
                   title="Vidéo d'introduction"
                   subtitle="Attention, cette vidéo est importante. Suis cette vidéo pour comprendre exactement comment utiliser le club IA."
                 />
@@ -335,8 +418,8 @@ function OnboardingPage() {
               </StepWrap>
             )}
 
-            {step === 4 && (
-              <StepWrap key="step4">
+            {step === 5 && (
+              <StepWrap key="step5">
                 <div className="text-center">
                   <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent)]/15 text-[var(--accent)]">
                     <Sparkles className="h-6 w-6" />
@@ -359,7 +442,7 @@ function OnboardingPage() {
                       </>
                     ) : (
                       <>
-                        Aller au dashboard
+                        Entrer dans Le Club
                         <ArrowRight className="h-4 w-4" />
                       </>
                     )}
@@ -377,7 +460,7 @@ function OnboardingPage() {
 function StepIndicator({ step }: { step: Step }) {
   return (
     <div className="flex items-center gap-2">
-      {[1, 2, 3, 4].map((n) => (
+      {[1, 2, 3, 4, 5].map((n) => (
         <span
           key={n}
           className={cn(
@@ -450,5 +533,45 @@ function NavButtons({
         <ArrowRight className="h-4 w-4" />
       </Button>
     </div>
+  )
+}
+
+function ChoiceGroup({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: readonly string[]
+  value: string
+  onChange: (v: string) => void
+}) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-semibold">{label}</legend>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {options.map((opt) => {
+          const selected = value === opt
+          return (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(opt)}
+              className={cn(
+                'flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors',
+                selected
+                  ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--muted-foreground)]',
+              )}
+            >
+              {selected && <Check className="h-3.5 w-3.5" />}
+              {opt}
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }

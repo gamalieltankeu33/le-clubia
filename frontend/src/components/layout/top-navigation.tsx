@@ -1,157 +1,245 @@
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { Search, MessageSquare, Bookmark, Settings, LogOut, Shield } from 'lucide-react'
+import { ArrowRight, ChevronDown, LogOut, Menu, Search, Settings, Shield, Sparkles, User, X, Zap } from 'lucide-react'
 import { NotificationBell } from '@/components/notifications/notification-bell'
-import { NotificationPanel } from '@/components/notifications/notification-panel'
-import { cn } from '@/lib/utils'
 import { BrandLogo } from '@/components/brand-logo'
 import { AvatarDisplay } from '@/components/avatar-display'
 import { useAuthStore } from '@/stores/auth-store'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { useIsFreeAccount } from '@/components/shared/premium-lock'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
+import { pageTitle, WHATSAPP_URL } from './nav-items'
 
+const OFFER_DISMISS_KEY = 'clubia-offer-banner-dismissed'
+
+/** Barre du haut : bandeau d'offre (comptes gratuits), titre de la page, actions. */
 export function TopNavigation({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
+  const isFree = useIsFreeAccount()
+  return (
+    <div className="sticky top-0 z-40 w-full">
+      {isFree && <OfferBanner />}
+      <TopBar onOpenMobileMenu={onOpenMobileMenu} />
+    </div>
+  )
+}
+
+function OfferBanner() {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return sessionStorage.getItem(OFFER_DISMISS_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  if (hidden) return null
+
+  function dismiss() {
+    setHidden(true)
+    try {
+      sessionStorage.setItem(OFFER_DISMISS_KEY, '1')
+    } catch {
+      /* navigation privée */
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-3 bg-[var(--noir)] px-3 py-2 text-white sm:px-5">
+      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--bleu-ciel-deep)] px-2.5 py-0.5 text-[11px] font-bold sm:inline-flex">
+        <Sparkles className="h-3 w-3" />
+        Membre
+      </span>
+      <p className="min-w-0 flex-1 truncate text-xs text-white/80 sm:text-sm">
+        Tous les programmes, les lives et la communauté t'attendent dans Le Club.
+      </p>
+      <Link
+        to="/abonnement"
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--noir)] transition hover:bg-white/90"
+      >
+        Rejoindre
+        <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Masquer le bandeau"
+        className="shrink-0 rounded-full p-1 text-white/60 transition hover:bg-white/10 hover:text-white"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  )
+}
+
+function TopBar({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const profile = useAuthStore((s) => s.profile)
   const isAdmin = useAuthStore((s) => s.isAdmin)()
+  const isFree = useIsFreeAccount()
   const signOut = useAuthStore((s) => s.signOut)
 
-  const navLinks = [
-    { name: 'Accueil', path: '/app' },
-    { name: 'Formations', path: '/app/formations' },
-    { name: 'Communauté', path: '/app/communaute' },
-    { name: 'Événements', path: '/app/events' },
-    { name: 'Ressources', path: '/app/ressources' },
-  ]
+  const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || 'Mon compte'
+  const status = isAdmin ? 'Admin' : isFree ? 'Gratuit' : 'Membre'
+
+  async function handleSignOut() {
+    await signOut()
+    navigate({ to: '/auth' })
+  }
 
   return (
-    <header className="sticky top-0 z-40 w-full max-w-full overflow-hidden border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--card)]/80">
-      <div className="flex h-14 w-full items-center px-3 sm:px-4 md:px-6">
-        {/* Logo & Mobile Menu Toggle */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <button
-            onClick={onOpenMobileMenu}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--secondary)] lg:hidden"
+    <header className="border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur supports-[backdrop-filter]:bg-[var(--background)]/75">
+      <div className="flex h-16 items-center gap-2 px-3 sm:px-5 lg:px-8">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          aria-label="Ouvrir le menu"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--muted-foreground)] hover:bg-[var(--secondary)] lg:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <Link to="/app/dashboard" className="sm:hidden" aria-label="Accueil">
+          <BrandLogo size="sm" asLink={false} />
+        </Link>
+        <h1 className="hidden truncate font-display text-xl font-bold tracking-tight sm:block">
+          {pageTitle(pathname)}
+        </h1>
+
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <IconLink href={WHATSAPP_URL} label="Nous écrire sur WhatsApp" external>
+            <WhatsAppIcon />
+          </IconLink>
+          <Link
+            to="/app/classement"
+            title="Tes points"
+            className="hidden h-10 items-center gap-1 rounded-full border border-[var(--border)] px-3 text-sm font-semibold tabular-nums transition hover:bg-[var(--secondary)] sm:flex"
           >
-            <span className="sr-only">Ouvrir le menu</span>
-            <svg width="20" height="20" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M1.5 3C1.22386 3 1 3.22386 1 3.5C1 3.77614 1.22386 4 1.5 4H13.5C13.7761 4 14 3.77614 14 3.5C14 3.22386 13.7761 3 13.5 3H1.5ZM1 7.5C1 7.22386 1.22386 7 1.5 7H13.5C13.7761 7 14 7.22386 14 7.5C14 7.77614 13.7761 8 13.5 8H1.5C1.22386 8 1 7.77614 1 7.5ZM1 11.5C1 11.2239 1.22386 11 1.5 11H13.5C13.7761 11 14 11.2239 14 11.5C14 11.7761 13.7761 12 13.5 12H1.5C1.22386 12 1 11.7761 1 11.5Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path>
-            </svg>
-          </button>
-          <Link to="/app" className="flex items-center gap-2">
-            <BrandLogo size="sm" asLink={false} />
+            <Zap className="h-4 w-4 text-amber-500" />
+            {profile?.points ?? 0}
           </Link>
-        </div>
+          <Link
+            to="/app/search"
+            aria-label="Rechercher"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted-foreground)] transition hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+          >
+            <Search className="h-[18px] w-[18px]" />
+          </Link>
+          <NotificationBell className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] transition hover:bg-[var(--secondary)]" />
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden flex-1 items-center justify-center gap-6 lg:flex shrink-0">
-          {navLinks.map((link) => {
-            // Active si c'est la page exacte ou si on est dans un sous-dossier (ex: /app/communaute/*)
-            // Sauf pour /app (accueil) où ça doit être exact.
-            const isActive =
-              link.path === '/app'
-                ? pathname === '/app'
-                : pathname.startsWith(link.path)
-
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={cn(
-                  'px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
-                  isActive
-                    ? 'bg-[var(--primary)] text-white shadow-sm'
-                    : 'text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]'
-                )}
-              >
-                {link.name}
-              </Link>
-            )
-          })}
-          
           <DropdownMenu>
-            <DropdownMenuTrigger className="px-3 py-1.5 rounded-full text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)] focus:outline-none flex items-center gap-1">
-              Plus
-              <svg width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+            <DropdownMenuTrigger className="ml-1 flex items-center gap-2 rounded-full border border-[var(--border)] py-1 pl-1 pr-2 transition hover:bg-[var(--secondary)] focus:outline-none">
+              <AvatarDisplay
+                avatarUrl={profile?.avatar_url}
+                firstName={profile?.first_name}
+                lastName={profile?.last_name}
+                email={user?.email}
+                size="sm"
+              />
+              <span className="hidden max-w-[140px] truncate text-sm font-semibold md:block">{fullName}</span>
+              <StatusPill status={status} className="hidden md:inline-flex" />
+              <ChevronDown className="h-4 w-4 text-[var(--muted-foreground)]" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
-              <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/messages' })}>
-                Messagerie
+            <DropdownMenuContent align="end" className="mt-2 w-60">
+              <div className="flex items-center justify-between gap-2 p-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{fullName}</p>
+                  {user?.email && <p className="truncate text-xs text-[var(--muted-foreground)]">{user.email}</p>}
+                </div>
+                <StatusPill status={status} />
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={() => navigate({ to: '/app/membres/$userId', params: { userId: user?.id || '' } })}
+              >
+                <User className="mr-2 h-4 w-4" />
+                Mon profil public
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/challenges' })}>
-                Challenges
+              <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/profil' })}>
+                <Settings className="mr-2 h-4 w-4" />
+                Mon compte
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/actualites' })}>
-                Actualités
-              </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/classement' })}>
-                Classement
+              {isFree && (
+                <DropdownMenuItem
+                  className="cursor-pointer font-semibold text-[var(--primary)]"
+                  onSelect={() => navigate({ to: '/abonnement' })}
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Rejoindre Le Club
+                </DropdownMenuItem>
+              )}
+              {isAdmin && (
+                <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/admin' })}>
+                  <Shield className="mr-2 h-4 w-4" />
+                  Administration
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="cursor-pointer text-red-600 focus:bg-red-50 focus:text-red-700"
+                onSelect={() => void handleSignOut()}
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Se déconnecter
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </nav>
-
-        {/* Right Actions */}
-        <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
-          {isAdmin && (
-            <Link
-              to="/app/admin"
-              className="flex items-center gap-1.5 rounded-full bg-[var(--or)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--or)] hover:bg-[var(--or)]/20 transition-colors mr-2 focus:outline-none"
-            >
-              <Shield className="h-3.5 w-3.5" />
-              Admin
-            </Link>
-          )}
-          <Link to="/app/search" className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)] transition-colors"><Search className="h-5 w-5" /></Link>
-          <NotificationBell className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--secondary)] hover:text-[var(--foreground)] transition-colors" />
-          
-          <div className="ml-2 pl-2 border-l border-[var(--border)]">
-            <DropdownMenu>
-              <DropdownMenuTrigger className="focus:outline-none flex items-center">
-                <AvatarDisplay
-                  avatarUrl={profile?.avatar_url}
-                  firstName={profile?.first_name}
-                  lastName={profile?.last_name}
-                  size="sm"
-                  className="hover:ring-2 hover:ring-[var(--primary)] transition-all"
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 mt-2">
-                <div className="flex items-center justify-start gap-2 p-2">
-                  <div className="flex flex-col space-y-1 leading-none">
-                    {profile?.first_name && <p className="font-medium text-sm">{profile.first_name} {profile.last_name}</p>}
-                    {user?.email && <p className="w-[200px] truncate text-xs text-[var(--muted-foreground)]">{user.email}</p>}
-                  </div>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/membres/$userId', params: { userId: user?.id || '' } })}>
-                  Voir mon profil
-                </DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">
-                  Mes favoris
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer" onSelect={() => navigate({ to: '/app/profil' })}>
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Paramètres</span>
-                </DropdownMenuItem>
-                {isAdmin && (
-                  <DropdownMenuItem className="cursor-pointer text-[var(--primary)] font-medium" onSelect={() => navigate({ to: '/app/admin' })}>
-                    <Shield className="mr-2 h-4 w-4" />
-                    <span>Administration</span>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer text-red-600 focus:bg-red-50 focus:text-red-700 dark:focus:bg-red-950" onClick={signOut}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Se déconnecter</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
         </div>
       </div>
-      <NotificationPanel />
     </header>
+  )
+}
+
+function StatusPill({ status, className }: { status: 'Admin' | 'Gratuit' | 'Membre'; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
+        status === 'Membre' && 'bg-[var(--primary)]/10 text-[var(--primary)]',
+        status === 'Gratuit' && 'bg-[var(--secondary)] text-[var(--muted-foreground)]',
+        status === 'Admin' && 'bg-[var(--or)]/15 text-[var(--or-deep)]',
+        className,
+      )}
+    >
+      {status}
+    </span>
+  )
+}
+
+function IconLink({
+  href,
+  label,
+  external,
+  children,
+}: {
+  href: string
+  label: string
+  external?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted-foreground)] transition hover:bg-[var(--secondary)] hover:text-[#25D366]"
+    >
+      {children}
+    </a>
+  )
+}
+
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm0 18.15h-.01a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.24 8.24 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z" />
+    </svg>
   )
 }
