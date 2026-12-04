@@ -52,7 +52,7 @@ export function LevelQuiz() {
                 <ArrowRight className="size-4" />
               </Link>
             </div>
-            <p className="lv-h mt-8 text-3xl">{o.stepTitle}</p>
+            <p className="lv-h mt-8 text-3xl sm:pr-48">{o.stepTitle}</p>
             <p className="mt-2 max-w-xs text-[var(--lv-muted)]">Ton point de départ dans le parcours.</p>
             <div className="mt-6 flex flex-col items-start gap-2">
               <CtaButton withPrice />

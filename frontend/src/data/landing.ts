@@ -9,7 +9,7 @@
 
 /** Interrupteurs d'affichage des sections. */
 export const SHOW_TESTIMONIALS = false // passer à true quand les vrais témoignages sont prêts
-export const SHOW_TRUST_BAR = false // passer à true quand on a des logos de partenaires réels
+export const SHOW_TRUST_BAR = true // bandeau de logos qui défile sous le hero
 
 export const LINKS = {
   /** Lien de la chaîne WhatsApp. [À REMPLIR] — tant qu'il est vide, on renvoie vers le WhatsApp de contact. */
@@ -54,9 +54,28 @@ export const HERO = {
     "Un parcours guidé pour apprendre l'IA en créant de vrais projets : vidéos, sites, automatisations et agents. Chaque exercice est corrigé. Tu construis quelque chose de concret en 30 jours, sinon on te rembourse.",
 }
 
-// ── Bandeau de confiance (masqué tant que SHOW_TRUST_BAR = false) ────
+// ── Bandeau de logos qui défile sous le hero ─────────────────────────
+// Aujourd'hui : les outils enseignés (comme sur l'ancienne page).
+// Pour afficher les entreprises avec lesquelles tu as collaboré :
+//   1. dépose leurs logos dans public/logos/entreprises/
+//   2. remplace la liste ci-dessous
+//   3. change le titre, ex. « Ils m'ont fait confiance »
+export const TRUST_TITLE = 'Les outils que tu vas maîtriser'
 export const TRUST_LOGOS: { name: string; src: string }[] = [
-  // { name: '[À REMPLIR]', src: '/landing/partners/xxx.svg' },
+  { name: 'ChatGPT', src: '/logos/outils/openai.svg' },
+  { name: 'Claude', src: '/logos/outils/claude.svg' },
+  { name: 'Gemini', src: '/logos/outils/gemini.svg' },
+  { name: 'Mistral', src: '/logos/outils/mistral.svg' },
+  { name: 'Midjourney', src: '/logos/outils/midjourney.svg' },
+  { name: 'Runway', src: '/logos/outils/runway.svg' },
+  { name: 'Make', src: '/logos/outils/make.svg' },
+  { name: 'Zapier', src: '/logos/outils/zapier.svg' },
+  { name: 'n8n', src: '/logos/outils/n8n.svg' },
+  { name: 'Notion', src: '/logos/outils/notion.svg' },
+  { name: 'Canva', src: '/logos/outils/canva.svg' },
+  { name: 'ElevenLabs', src: '/logos/outils/elevenlabs.svg' },
+  { name: 'Hugging Face', src: '/logos/outils/huggingface.svg' },
+  { name: 'Perplexity', src: '/logos/outils/perplexity.svg' },
 ]
 
 // ── Problème et méthode ──────────────────────────────────────────────

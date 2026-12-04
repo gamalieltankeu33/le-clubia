@@ -352,3 +352,21 @@ html:has(.lv) {
     0 0 0 1px rgb(15 30 77 / 0.08),
     0 2px 6px rgb(15 30 77 / 0.1);
 }
+
+/* Titre du hero : la plus grande taille qui tient sur une ligne
+   (la ligne la plus large fait environ 10 fois la taille du texte). */
+.lv .lv-hero-title {
+  font-size: clamp(2rem, calc((100vw - 2.5rem) / 10), 5.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+/* Bandeau de logos : fondu sur les bords, défilement plus lent */
+.lv .lv-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.lv .lv-logo-track {
+  gap: 0;
+  animation-duration: 45s;
+}

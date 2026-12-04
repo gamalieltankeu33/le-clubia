@@ -30,7 +30,7 @@ export function Hero() {
   const allWords = HERO.rotatingWords.map((w) => w.word).join(', ')
 
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-20 sm:pt-36 sm:pb-28">
+    <section id="top" className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
       {/* halo très léger derrière le logo */}
       <div
         aria-hidden
@@ -46,15 +46,15 @@ export function Hero() {
           className="size-24 drop-shadow-[0_10px_24px_rgb(37_99_235/0.25)] sm:size-32"
         />
 
-        <h1 className="lv-h mt-10 text-[1.9rem] leading-[1.15] min-[400px]:text-[2.3rem] sm:text-6xl lg:text-[4.6rem]">
+        <h1 className="lv-h lv-hero-title mt-8 sm:mt-10">
           <span className="sr-only">
             {HERO.titleStart} {allWords} {HERO.titleEnd}
           </span>
           <span aria-hidden className="block">
             {HERO.titleStart}
           </span>
-          <span aria-hidden className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <span className="lv-chip inline-flex items-center rounded-2xl px-3 py-1 sm:rounded-[20px] sm:px-4">
+          <span aria-hidden className="mt-[0.12em] flex items-center justify-center">
+            <span className="lv-chip inline-flex items-center rounded-[0.32em] px-[0.28em] py-[0.06em]">
               <span className="lv-rotator" style={widths[index] ? { width: widths[index] } : undefined}>
                 {HERO.rotatingWords.map((w, i) => {
                   const full = w.logo.endsWith('.png')
@@ -64,7 +64,7 @@ export function Hero() {
                       ref={(el) => {
                         wordRefs.current[i] = el
                       }}
-                      className={`inline-flex w-max items-center gap-2.5 sm:gap-3 ${i === index ? 'is-active' : ''}`}
+                      className={`inline-flex w-max items-center gap-[0.28em] ${i === index ? 'is-active' : ''}`}
                     >
                       <span className="lv-logo-tile">
                         <img
@@ -82,7 +82,9 @@ export function Hero() {
                 })}
               </span>
             </span>
-            <span className="text-[var(--lv-accent)]">{HERO.titleEnd}</span>
+          </span>
+          <span aria-hidden className="mt-[0.12em] block text-[var(--lv-accent)]">
+            {HERO.titleEnd}
           </span>
         </h1>
 

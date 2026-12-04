@@ -49,11 +49,14 @@ export function Journey90() {
                       className={`size-5 text-[var(--lv-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     />
                   </span>
-                  <span className="lv-h mt-6 block text-3xl">{s.name}</span>
-                  <span className="mt-1 block max-w-[16rem] text-[var(--lv-muted)]">{s.summary}</span>
+                  {/* Le grand chiffre se place sous le texte : il ne le recouvre jamais. */}
+                  <span className="block pb-[4.25rem]">
+                    <span className="lv-h mt-6 block text-3xl">{s.name}</span>
+                    <span className="mt-1 block text-[var(--lv-muted)]">{s.summary}</span>
+                  </span>
                   <span
                     aria-hidden
-                    className="lv-h lv-gradient-num pointer-events-none absolute right-4 bottom-[-0.12em] text-[6.5rem] leading-none"
+                    className="lv-h lv-gradient-num pointer-events-none absolute right-4 bottom-[-0.12em] text-[5.5rem] leading-none"
                   >
                     {String(i + 1).padStart(2, '0')}
                   </span>
