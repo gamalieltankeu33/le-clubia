@@ -5,18 +5,21 @@ import { fr } from 'date-fns/locale/fr'
 import {
   ArrowLeft,
   History,
+  Lock,
   MessageCircle,
   Plus,
   Send,
   Sparkles,
   X,
 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/brand-logo'
 import { useCoachStore } from '@/stores/coach-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
+import { useIsGuestFormationUser } from '@/components/shared/premium-lock'
 import { MessageBubble } from './message-bubble'
 
 const SUGGESTIONS = [
@@ -63,7 +66,57 @@ export function ChatPanel() {
 }
 
 function PanelContent() {
+  const isGuestFormation = useIsGuestFormationUser()
   const view = useCoachStore((s) => s.view)
+  const closePanel = useCoachStore((s) => s.closePanel)
+
+  if (isGuestFormation) {
+    return (
+      <div className="flex h-full flex-col">
+        <header className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size="sm" variant="primary" asLink={false} />
+            <span className="font-display text-base font-semibold tracking-tight text-[var(--foreground)]">
+              Coach IA
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={closePanel}
+            aria-label="Fermer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20 shadow-inner">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h3 className="font-display text-lg font-bold text-[var(--foreground)]">
+            Coach IA réservé aux membres
+          </h3>
+          <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed max-w-xs">
+            Ton invitation spéciale te donne un accès complet et gratuit à ta formation. Le Coach IA 24/7 fait partie de l'adhésion complète Le Club IA.
+          </p>
+          <div className="mt-6 flex flex-col gap-2 w-full max-w-xs">
+            <Link
+              to="/abonnement"
+              onClick={closePanel}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white shadow-md hover:brightness-110"
+            >
+              <Sparkles className="h-4 w-4" />
+              Rejoindre Le Club IA
+            </Link>
+            <Button variant="ghost" size="sm" onClick={closePanel}>
+              Continuer ma formation
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
       <ChatHeader />

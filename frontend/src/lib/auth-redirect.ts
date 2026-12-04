@@ -4,18 +4,19 @@ import { isMaketouPlan } from './maketou'
 /**
  * Aiguillage post-authentification.
  *
- * Principe : le paiement (Maketou) vient AVANT l'onboarding. Juste après
- * le paiement, la page /paiement envoie le nouveau membre sur /onboarding,
- * qui lui explique comment tout fonctionne.
+ * Tout compte connecté peut entrer dans l'espace membre : un compte gratuit
+ * voit le catalogue complet (verrouillé) et ouvre les formations gratuites.
  *
  * Règles :
  *   1. Membre actif (ou admin)
  *      a. onboarding pas fini → /onboarding
  *      b. onboarding fini     → /app/communaute
- *   2. Invité avec accès à une formation → onboarding puis /app/formations
- *   3. Non-membre
- *      a. formule déjà choisie (desired_plan_id) → /checkout
- *      b. sinon                                   → /abonnement (choix 1 mois / 3 mois)
+ *   2. Compte gratuit (ou invité sur une formation)
+ *      a. formule choisie sur la landing et onboarding pas fait → /checkout
+ *         (il voulait payer : on le laisse finir ; /paiement le renvoie
+ *         ensuite sur l'onboarding)
+ *      b. onboarding pas fini → /onboarding
+ *      c. sinon               → /app/formations
  *
  * Retourne `null` uniquement si le profile n'est pas encore chargé
  * (cas anormal — le caller renvoie l'utilisateur sur la landing).
@@ -23,7 +24,7 @@ import { isMaketouPlan } from './maketou'
 export function nextRouteAfterAuth(
   profile: Profile | null,
   subscription: Subscription | null,
-  hasFormationAccess = false,
+  _hasFormationAccess = false,
 ): string | null {
   if (!profile) return null
 
@@ -38,11 +39,9 @@ export function nextRouteAfterAuth(
     return profile.onboarding_completed ? '/app/communaute' : '/onboarding'
   }
 
-  // 2. Invité avec accès spécifique à une ou plusieurs formations
-  if (hasFormationAccess) {
-    return profile.onboarding_completed ? '/app/formations' : '/onboarding'
+  // 2. Compte gratuit
+  if (!profile.onboarding_completed) {
+    return isMaketouPlan(profile.desired_plan_id) ? '/checkout' : '/onboarding'
   }
-
-  // 3. Non-membre : choix de la formule puis paiement
-  return isMaketouPlan(profile.desired_plan_id) ? '/checkout' : '/abonnement'
+  return '/app/formations'
 }

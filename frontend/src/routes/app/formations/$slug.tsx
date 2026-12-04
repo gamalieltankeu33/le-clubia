@@ -12,8 +12,11 @@ import {
   Download,
   ExternalLink,
   GraduationCap,
+  Link2,
   Loader2,
+  Lock,
   PlayCircle,
+  Sparkles,
   Star,
   Users,
 } from 'lucide-react'
@@ -26,6 +29,7 @@ import {
   formatDuration,
   LEVEL_LABELS,
 } from '@/lib/formation-helpers'
+import { copyFormationInviteLink } from '@/lib/formation-invite'
 import { getResourceSignedUrl } from '@/lib/resource-helpers'
 import type {
   ChapterResource,
@@ -42,8 +46,10 @@ import { useChapterProgressTracker } from '@/lib/use-chapter-progress-tracker'
 import { FormationReviewModal } from '@/components/formations/formation-review-modal'
 import {
   ChallengeLockedScreen,
+  GuestFormationLockedScreen,
   PremiumLockedScreen,
   useIsChallengeUser,
+  useIsGuestFormationUser,
   useIsTrialUser,
 } from '@/components/shared/premium-lock'
 
@@ -54,16 +60,62 @@ export const Route = createFileRoute('/app/formations/$slug')({
 interface FormationData {
   formation: Formation
   chapters: FormationChapter[]
+  /** Aperçu seul : la formation n'est pas ouverte à ce compte (plan sans vidéo). */
+  outline?: OutlineData
+}
+
+interface OutlineChapter {
+  id: string
+  order_index: number
+  title: string
+  duration_minutes: number
+}
+
+interface OutlineData {
+  formation: Pick<
+    Formation,
+    | 'id'
+    | 'slug'
+    | 'title'
+    | 'description'
+    | 'category'
+    | 'cover_image_url'
+    | 'level'
+    | 'duration_minutes'
+    | 'is_premium'
+    | 'is_free'
+    | 'base_participants_count'
+  >
+  chapters: OutlineChapter[]
+}
+
+// Plan d'une formation non ouverte (titres et durées, jamais les vidéos).
+async function fetchFormationOutline(slug: string): Promise<OutlineData | null> {
+  const { data, error } = await supabase.rpc('get_formation_outline', { p_slug: slug })
+  if (error) throw error
+  return (data as OutlineData | null) ?? null
 }
 
 async function fetchFormationBySlug(slug: string): Promise<FormationData | null> {
-  const { data: formation, error: fErr } = await supabase
-    .from('formations')
-    .select('*')
-    .eq('slug', slug)
-    .maybeSingle()
+  const decoded = decodeURIComponent(slug).trim()
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded)
+
+  let query = supabase.from('formations').select('*')
+  if (isUuid) {
+    query = query.or(`slug.eq.${decoded},id.eq.${decoded}`)
+  } else {
+    query = query.eq('slug', decoded)
+  }
+
+  const { data: formation, error: fErr } = await query.maybeSingle()
   if (fErr) throw fErr
-  if (!formation) return null
+  if (!formation) {
+    // La RLS cache les formations que ce compte ne peut pas ouvrir : on
+    // affiche alors leur plan, verrouillé.
+    const outline = await fetchFormationOutline(decoded)
+    if (!outline) return null
+    return { formation: outline.formation as Formation, chapters: [], outline }
+  }
 
   const { data: chapters, error: cErr } = await supabase
     .from('formation_chapters')
@@ -106,6 +158,7 @@ function FormationDetailPage() {
   const userId = useAuthStore((s) => s.user?.id)
   const isTrial = useIsTrialUser()
   const isChallenge = useIsChallengeUser()
+  const isGuest = useIsGuestFormationUser()
   const refreshHistory = useCoachStore((s) => s.refreshHistory)
   const refreshQuota = useCoachStore((s) => s.refreshQuota)
   const setContext = useCoachStore((s) => s.setContext)
@@ -118,6 +171,7 @@ function FormationDetailPage() {
 
   const formation = formationQuery.data?.formation ?? null
   const chapters = formationQuery.data?.chapters ?? []
+  const outline = formationQuery.data?.outline ?? null
 
   const progressQuery = useQuery({
     queryKey: ['formation-progress', userId, formation?.id],
@@ -138,7 +192,7 @@ function FormationDetailPage() {
       if (error) throw error
       return data !== null
     },
-    enabled: Boolean(userId && formation?.id),
+    enabled: Boolean(userId && formation?.id && !outline),
     staleTime: 30_000,
   })
 
@@ -161,7 +215,8 @@ function FormationDetailPage() {
   const profile = useAuthStore((s) => s.profile)
   const isAdmin = profile?.role === 'admin'
   const isMember = useAuthStore((s) => s.isMember)()
-  const canAccess = isEnrolled || isAdmin || isMember || isChallenge
+  const canAccess =
+    !outline && (isEnrolled || isAdmin || isMember || isChallenge || Boolean(formation?.is_free))
 
   // Auto-inscription en arrière-plan pour les membres autorisés n'ayant pas encore de ligne d'enrollment
   useEffect(() => {
@@ -517,15 +572,44 @@ function FormationDetailPage() {
     return <ChallengeLockedScreen backTo="/app/formations" itemKind="formation" />
   }
 
+  // Compte gratuit sur une formation réservée : plan visible, leçons verrouillées.
+  if (outline) {
+    return <LockedFormationView outline={outline} />
+  }
+
+  // Repli (droits en cours de chargement ou incohérents)
+  if (!canAccess) {
+    if (enrollmentQuery.isLoading) return <DetailSkeleton />
+    return (
+      <GuestFormationLockedScreen
+        backTo="/app/formations"
+        formationTitle={formation.title}
+      />
+    )
+  }
+
   return (
     <div className="pb-16">
-      <div className="mx-auto max-w-6xl px-6 pt-8">
+      <div className="mx-auto max-w-6xl px-6 pt-8 flex flex-wrap items-center justify-between gap-4">
         <Button variant="outline" size="sm" asChild>
           <Link to="/app/formations">
             <ArrowLeft className="h-4 w-4" />
             Retour au catalogue
           </Link>
         </Button>
+
+        {isAdmin && formation.invite_token && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => copyFormationInviteLink(formation.invite_token, formation.title)}
+            className="gap-2 border-[var(--or)]/40 text-[var(--or-deep)] hover:bg-[var(--or)]/10 text-xs font-medium"
+            title="Copier le lien d'accès invité pour donner accès uniquement à cette formation"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+            <span>Copier le lien d'accès invité</span>
+          </Button>
+        )}
       </div>
 
       <div className="mx-auto max-w-6xl px-6">
@@ -542,6 +626,12 @@ function FormationDetailPage() {
             <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
               {LEVEL_LABELS[formation.level]}
             </span>
+            {isGuest && (
+              <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-semibold flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-emerald-600" />
+                {formation.is_free ? 'Formation gratuite' : 'Accès offert'}
+              </span>
+            )}
           </div>
 
           <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
@@ -978,5 +1068,166 @@ function EnrollmentSection({
         </Button>
       </form>
     </motion.div>
+  )
+}
+
+/**
+ * Formation non ouverte à ce compte : couverture, description et plan
+ * complet (titres, durées). Chaque leçon est verrouillée ; un clic montre
+ * ce qu'elle contient et mène au déblocage.
+ */
+function LockedFormationView({ outline }: { outline: OutlineData }) {
+  const { formation, chapters } = outline
+  const [picked, setPicked] = useState<OutlineChapter | null>(null)
+  const totalMinutes =
+    chapters.reduce((sum, c) => sum + (c.duration_minutes || 0), 0) || formation.duration_minutes
+
+  return (
+    <div className="pb-16">
+      <div className="mx-auto max-w-6xl px-6 pt-8">
+        <Button variant="outline" size="sm" asChild>
+          <Link to="/app/formations">
+            <ArrowLeft className="h-4 w-4" />
+            Retour au catalogue
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="mt-6 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm md:grid md:grid-cols-[1fr_320px]"
+        >
+          <div className="p-6 md:p-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-[var(--primary)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--primary)]">
+                {formation.category}
+              </span>
+              <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
+                {LEVEL_LABELS[formation.level]}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-700">
+                <Lock className="h-3 w-3" />
+                Réservée aux membres
+              </span>
+            </div>
+
+            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+              {formation.title}
+            </h1>
+
+            {formation.description && (
+              <div className="mt-4 max-w-3xl text-[var(--muted-foreground)]">
+                <MarkdownRenderer content={formation.description} />
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--muted-foreground)]">
+              <span className="inline-flex items-center gap-1.5">
+                <PlayCircle className="h-4 w-4" />
+                {chapters.length} leçon{chapters.length > 1 ? 's' : ''}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-4 w-4" />
+                {formatDuration(totalMinutes)}
+              </span>
+              {formation.base_participants_count > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-4 w-4" />
+                  {formation.base_participants_count}+ apprenants
+                </span>
+              )}
+            </div>
+          </div>
+
+          {formation.cover_image_url && (
+            <div className="hidden md:block">
+              <img src={formation.cover_image_url} alt="" className="h-full w-full object-cover" />
+            </div>
+          )}
+        </motion.div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+            <h2 className="px-1 pb-2 text-sm font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+              Programme
+            </h2>
+            {chapters.length === 0 ? (
+              <p className="px-1 py-6 text-sm text-[var(--muted-foreground)]">
+                Les leçons de cette formation arrivent bientôt.
+              </p>
+            ) : (
+              <ol className="space-y-1.5">
+                {chapters.map((c, i) => {
+                  const active = picked?.id === c.id
+                  return (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        onClick={() => setPicked(c)}
+                        className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors ${
+                          active
+                            ? 'border-[var(--primary)]/40 bg-[var(--primary)]/5'
+                            : 'border-transparent hover:bg-[var(--secondary)]'
+                        }`}
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary)] text-xs font-semibold text-[var(--muted-foreground)]">
+                          {i + 1}
+                        </span>
+                        <span className="flex-1 text-sm font-medium">{c.title}</span>
+                        {c.duration_minutes > 0 && (
+                          <span className="text-xs text-[var(--muted-foreground)]">
+                            {formatDuration(c.duration_minutes)}
+                          </span>
+                        )}
+                        <Lock className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+          </section>
+
+          <aside className="lg:sticky lg:top-6 h-fit rounded-2xl border border-[var(--primary)]/25 bg-gradient-to-br from-[var(--primary)]/5 to-white p-6 text-center shadow-sm">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary)]/10 text-[var(--primary)]">
+              <Lock className="h-6 w-6" />
+            </span>
+            {picked ? (
+              <>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  Leçon {chapters.findIndex((c) => c.id === picked.id) + 1}
+                </p>
+                <h3 className="mt-1 font-display text-lg font-semibold tracking-tight">{picked.title}</h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+                  Cette leçon est réservée aux membres du Club IA.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">
+                  Débloque cette formation
+                </h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
+                  Les {chapters.length} leçons, et toutes les autres formations du Club, sont
+                  incluses dans l'abonnement.
+                </p>
+              </>
+            )}
+            <Button asChild className="mt-5 w-full">
+              <Link to="/abonnement">
+                <Sparkles className="h-4 w-4" />
+                Débloquer tout le Club
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" className="mt-2 w-full">
+              <Link to="/app/formations">Voir les formations gratuites</Link>
+            </Button>
+          </aside>
+        </div>
+      </div>
+    </div>
   )
 }

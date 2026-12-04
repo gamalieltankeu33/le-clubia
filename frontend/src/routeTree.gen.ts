@@ -46,6 +46,7 @@ import { Route as AppFormationsIndexRouteImport } from './routes/app/formations/
 import { Route as AppCommunauteIndexRouteImport } from './routes/app/communaute/index'
 import { Route as AppAdminIndexRouteImport } from './routes/app/admin/index'
 import { Route as AppActualitesIndexRouteImport } from './routes/app/actualites/index'
+import { Route as InvitationFormationTokenRouteImport } from './routes/invitation.formation.$token'
 import { Route as AppRessourcesIdRouteImport } from './routes/app/ressources/$id'
 import { Route as AppMembresUserIdRouteImport } from './routes/app/membres/$userId'
 import { Route as AppFormationsSlugRouteImport } from './routes/app/formations/$slug'
@@ -254,6 +255,12 @@ const AppActualitesIndexRoute = AppActualitesIndexRouteImport.update({
   path: '/actualites/',
   getParentRoute: () => AppRoute,
 } as any)
+const InvitationFormationTokenRoute =
+  InvitationFormationTokenRouteImport.update({
+    id: '/invitation/formation/$token',
+    path: '/invitation/formation/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppRessourcesIdRoute = AppRessourcesIdRouteImport.update({
   id: '/ressources/$id',
   path: '/ressources/$id',
@@ -409,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/app/formations/$slug': typeof AppFormationsSlugRoute
   '/app/membres/$userId': typeof AppMembresUserIdRoute
   '/app/ressources/$id': typeof AppRessourcesIdRoute
+  '/invitation/formation/$token': typeof InvitationFormationTokenRoute
   '/app/actualites/': typeof AppActualitesIndexRoute
   '/app/admin/': typeof AppAdminIndexRoute
   '/app/communaute/': typeof AppCommunauteIndexRoute
@@ -467,6 +475,7 @@ export interface FileRoutesByTo {
   '/app/formations/$slug': typeof AppFormationsSlugRoute
   '/app/membres/$userId': typeof AppMembresUserIdRoute
   '/app/ressources/$id': typeof AppRessourcesIdRoute
+  '/invitation/formation/$token': typeof InvitationFormationTokenRoute
   '/app/actualites': typeof AppActualitesIndexRoute
   '/app/admin': typeof AppAdminIndexRoute
   '/app/communaute': typeof AppCommunauteIndexRoute
@@ -529,6 +538,7 @@ export interface FileRoutesById {
   '/app/formations/$slug': typeof AppFormationsSlugRoute
   '/app/membres/$userId': typeof AppMembresUserIdRoute
   '/app/ressources/$id': typeof AppRessourcesIdRoute
+  '/invitation/formation/$token': typeof InvitationFormationTokenRoute
   '/app/actualites/': typeof AppActualitesIndexRoute
   '/app/admin/': typeof AppAdminIndexRoute
   '/app/communaute/': typeof AppCommunauteIndexRoute
@@ -592,6 +602,7 @@ export interface FileRouteTypes {
     | '/app/formations/$slug'
     | '/app/membres/$userId'
     | '/app/ressources/$id'
+    | '/invitation/formation/$token'
     | '/app/actualites/'
     | '/app/admin/'
     | '/app/communaute/'
@@ -650,6 +661,7 @@ export interface FileRouteTypes {
     | '/app/formations/$slug'
     | '/app/membres/$userId'
     | '/app/ressources/$id'
+    | '/invitation/formation/$token'
     | '/app/actualites'
     | '/app/admin'
     | '/app/communaute'
@@ -711,6 +723,7 @@ export interface FileRouteTypes {
     | '/app/formations/$slug'
     | '/app/membres/$userId'
     | '/app/ressources/$id'
+    | '/invitation/formation/$token'
     | '/app/actualites/'
     | '/app/admin/'
     | '/app/communaute/'
@@ -750,6 +763,7 @@ export interface RootRouteChildren {
   PaiementRoute: typeof PaiementRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  InvitationFormationTokenRoute: typeof InvitationFormationTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1012,6 +1026,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/actualites/'
       preLoaderRoute: typeof AppActualitesIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/invitation/formation/$token': {
+      id: '/invitation/formation/$token'
+      path: '/invitation/formation/$token'
+      fullPath: '/invitation/formation/$token'
+      preLoaderRoute: typeof InvitationFormationTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/ressources/$id': {
       id: '/app/ressources/$id'
@@ -1297,6 +1318,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaiementRoute: PaiementRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  InvitationFormationTokenRoute: InvitationFormationTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

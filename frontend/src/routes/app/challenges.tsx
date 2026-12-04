@@ -4,7 +4,9 @@ import { Target } from 'lucide-react'
 import { WeeklyChallenges } from '@/components/community/weekly-challenges'
 import {
   ChallengeLockedScreen,
+  ClubMemberLockedScreen,
   useIsChallengeUser,
+  useIsGuestFormationUser,
 } from '@/components/shared/premium-lock'
 
 export const Route = createFileRoute('/app/challenges')({
@@ -13,6 +15,11 @@ export const Route = createFileRoute('/app/challenges')({
 
 function ChallengesPage() {
   const isChallenge = useIsChallengeUser()
+  const isGuest = useIsGuestFormationUser()
+
+  if (isGuest) {
+    return <ClubMemberLockedScreen featureName="les Challenges" />
+  }
 
   if (isChallenge) {
     return <ChallengeLockedScreen backTo="/app/communaute" itemKind="formation" />

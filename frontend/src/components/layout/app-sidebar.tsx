@@ -5,9 +5,11 @@ import {
   GraduationCap,
   LayoutDashboard,
   Library,
+  Lock,
   LogOut,
   MessageSquare,
   Newspaper,
+  Sparkles,
   Trophy,
   Users,
   type LucideIcon,
@@ -16,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 import { AvatarDisplay } from '@/components/avatar-display'
 import { BrandLogo } from '@/components/brand-logo'
+import { useIsGuestFormationUser } from '@/components/shared/premium-lock'
 import { NAV_GROUPS } from './nav-items'
 
 interface AdminNavItem {
@@ -75,6 +78,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const profile = useAuthStore((s) => s.profile)
   const user = useAuthStore((s) => s.user)
   const isAdmin = useAuthStore((s) => s.isAdmin)()
+  const isGuestFormation = useIsGuestFormationUser()
   const signOut = useAuthStore((s) => s.signOut)
 
   const fullName =
@@ -89,7 +93,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full w-full flex-col bg-white/70 backdrop-blur-md">
-      {/* Logo + badge admin */}
+      {/* Logo + badge admin / invité */}
       <div className="flex items-center gap-2 px-6 py-8">
         <Link to="/app/dashboard" onClick={onNavigate} className="inline-flex transition-transform hover:scale-[1.02]">
           <BrandLogo size="sm" variant="primary" asLink={false} />
@@ -97,6 +101,11 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
         {isAdmin && (
           <span className="ml-auto rounded-full bg-[var(--noir)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--or)] ring-1 ring-[var(--or)]/40">
             Admin
+          </span>
+        )}
+        {isGuestFormation && (
+          <span className="ml-auto rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-emerald-300">
+            Compte gratuit
           </span>
         )}
       </div>
@@ -111,6 +120,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             <ul className="space-y-1.5">
               {group.items.map((item) => {
                 const active = pathname === item.to
+                const isItemLocked = isGuestFormation && item.to !== '/app/dashboard' && item.to !== '/app/formations'
                 return (
                   <li key={item.to}>
                     <Link
@@ -122,6 +132,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                         active
                           ? 'bg-[var(--primary)] text-white shadow-lg shadow-[var(--primary)]/20'
                           : 'text-[var(--foreground)] hover:bg-[var(--primary)]/5 hover:text-[var(--primary)]',
+                        isItemLocked && !active && 'opacity-75',
                       )}
                     >
                       <item.icon
@@ -132,7 +143,10 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                             : 'text-[var(--muted-foreground)] group-hover:text-[var(--primary)]',
                         )}
                       />
-                      {item.label}
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {isItemLocked && (
+                        <Lock className="h-3.5 w-3.5 text-[var(--muted-foreground)]/60" />
+                      )}
                     </Link>
                   </li>
                 )
@@ -140,6 +154,26 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             </ul>
           </div>
         ))}
+
+        {/* Upgrade card pour invité de formation */}
+        {isGuestFormation && (
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/40 p-3.5 shadow-sm">
+            <div className="flex items-center gap-1.5 font-bold text-xs text-amber-950">
+              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+              Débloquer tout Le Club IA
+            </div>
+            <p className="mt-1 text-[11px] text-amber-900/80 leading-relaxed">
+              Toutes les formations, le Coach IA 24/7 et la communauté.
+            </p>
+            <Link
+              to="/abonnement"
+              onClick={onNavigate}
+              className="mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-110"
+            >
+              Rejoindre Le Club
+            </Link>
+          </div>
+        )}
 
         {/* Section Admin (visible uniquement si admin) */}
         {isAdmin && (

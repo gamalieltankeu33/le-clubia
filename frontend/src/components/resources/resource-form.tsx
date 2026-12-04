@@ -76,7 +76,7 @@ export function ResourceForm({
     initial?.thumbnail_url ?? null,
   )
   const [isPublished, setIsPublished] = useState<boolean>(
-    initial?.is_published ?? false,
+    initial?.is_published ?? true,
   )
 
   // PDF state : on tracke (a) le fichier déjà sauvegardé en DB, (b) un

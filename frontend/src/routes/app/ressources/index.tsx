@@ -16,8 +16,10 @@ import { Input } from '@/components/ui/input'
 import { EmptyState } from '@/components/shared/empty-state'
 import {
   ChallengeLockBadge,
+  ClubMemberLockedScreen,
   PremiumLockBadge,
   useIsChallengeUser,
+  useIsGuestFormationUser,
   useIsTrialUser,
 } from '@/components/shared/premium-lock'
 import { supabase } from '@/lib/supabase'
@@ -46,9 +48,14 @@ async function fetchPublishedResources(): Promise<Resource[]> {
 }
 
 function ResourcesLibraryPage() {
+  const isGuest = useIsGuestFormationUser()
   const [search, setSearch] = useState('')
   const [selectedTypes, setSelectedTypes] = useState<ResourceType[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+
+  if (isGuest) {
+    return <ClubMemberLockedScreen featureName="les Ressources" />
+  }
 
   const query = useQuery({
     queryKey: ['member-resources'],

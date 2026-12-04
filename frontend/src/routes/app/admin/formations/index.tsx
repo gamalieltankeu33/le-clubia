@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import {
   Edit3,
+  Link2,
   Loader2,
   Plus,
   Settings,
@@ -13,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import type { Formation } from '@/lib/database.types'
 import { LEVEL_LABELS } from '@/lib/formation-helpers'
+import { copyFormationInviteLink } from '@/lib/formation-invite'
 import { cn } from '@/lib/utils'
 import { useConfirm } from '@/hooks/use-confirm'
 
@@ -169,6 +171,16 @@ function AdminFormationsListPage() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => copyFormationInviteLink(row.invite_token, row.title)}
+                      className="gap-1.5 border-[var(--primary)]/30 text-[var(--primary)] hover:bg-[var(--primary)]/10 font-medium"
+                      title="Copier le lien d'accès invité pour donner accès uniquement à cette formation"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">Lien d'accès</span>
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"

@@ -11,14 +11,20 @@ import { fetchPublishedNews } from '@/lib/news-queries'
 import { NEWS_CATEGORIES, getCategoryLabel } from '@/lib/news-helpers'
 import { NewsCard } from '@/components/news/news-card'
 import { cn } from '@/lib/utils'
+import { ClubMemberLockedScreen, useIsGuestFormationUser } from '@/components/shared/premium-lock'
 
 export const Route = createFileRoute('/app/actualites/')({
   component: NewsFeedPage,
 })
 
 function NewsFeedPage() {
+  const isGuestFormation = useIsGuestFormationUser()
   const [search, setSearch] = useState('')
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+
+  if (isGuestFormation) {
+    return <ClubMemberLockedScreen featureName="les actualités et veilles IA" />
+  }
 
   const query = useQuery({
     queryKey: ['news-published'],

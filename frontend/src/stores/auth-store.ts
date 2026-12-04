@@ -35,6 +35,7 @@ interface AuthState {
   user: User | null
   profile: Profile | null
   subscription: Subscription | null
+  enrolledFormationIds: string[]
   isLoading: boolean
   isInitialized: boolean
 
@@ -53,6 +54,7 @@ interface AuthState {
   isAuthenticated: () => boolean
   isMember: () => boolean
   isAdmin: () => boolean
+  hasFormationAccess: () => boolean
 }
 
 async function fetchProfileAndSubscription(_userId: string): Promise<{
@@ -80,10 +82,28 @@ async function fetchProfileAndSubscription(_userId: string): Promise<{
   }
 }
 
+async function fetchUserEnrollments(userId: string): Promise<string[]> {
+  try {
+    const { data, error } = await supabase
+      .from('formation_enrollments')
+      .select('formation_id')
+      .eq('user_id', userId)
+    if (error) {
+      console.warn('[auth-store] fetchUserEnrollments error:', error)
+      return []
+    }
+    return (data ?? []).map((e) => e.formation_id)
+  } catch (err) {
+    console.warn('[auth-store] fetchUserEnrollments exception:', err)
+    return []
+  }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   profile: null,
   subscription: null,
+  enrolledFormationIds: [],
   isLoading: false,
   isInitialized: false,
 
@@ -153,13 +173,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return
         }
 
-        // profil + abonnement : déférés HORS du verrou pour éviter le
+        // profil + abonnement + inscriptions : déférés HORS du verrou pour éviter le
         // deadlock (cf. note ci-dessus).
         setTimeout(async () => {
           try {
-            const { profile, subscription } = await fetchProfileAndSubscription(
-              newSession.user.id,
-            )
+            const [bootstrap, enrollments] = await Promise.all([
+              fetchProfileAndSubscription(newSession.user.id),
+              fetchUserEnrollments(newSession.user.id),
+            ])
+            const { profile, subscription } = bootstrap
             // Garde-fou défense-en-profondeur : si la RPC a échoué et
             // renvoyé null, on garde l'état précédent plutôt que d'écraser
             // une identité valide. Seul SIGNED_OUT doit pouvoir vider
@@ -167,12 +189,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             const updates: Partial<{
               profile: Profile | null
               subscription: Subscription | null
-            }> = {}
+              enrolledFormationIds: string[]
+            }> = { enrolledFormationIds: enrollments }
             if (profile) updates.profile = profile
             if (subscription) updates.subscription = subscription
-            if (Object.keys(updates).length > 0) {
-              set(updates)
-            }
+            set(updates)
           } catch {
             /* on garde au moins le user hydraté */
           }
@@ -192,10 +213,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } = await supabase.auth.getSession()
       const user = session?.user ?? null
       if (user) {
-        const { profile, subscription } = await fetchProfileAndSubscription(
-          user.id,
-        )
-        set({ user, profile, subscription })
+        const [bootstrap, enrollments] = await Promise.all([
+          fetchProfileAndSubscription(user.id),
+          fetchUserEnrollments(user.id),
+        ])
+        set({
+          user,
+          profile: bootstrap.profile,
+          subscription: bootstrap.subscription,
+          enrolledFormationIds: enrollments,
+        })
       }
     } catch (e) {
       console.error('[auth] initialize: échec hydratation initiale', e)
@@ -214,16 +241,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     if (data.user) {
       // Le trigger handle_new_user crée la ligne profiles. On la lit.
-      const { profile, subscription } = await fetchProfileAndSubscription(
-        data.user.id,
-      )
-      set({ user: data.user, profile, subscription, isLoading: false })
+      const [bootstrap, enrollments] = await Promise.all([
+        fetchProfileAndSubscription(data.user.id),
+        fetchUserEnrollments(data.user.id),
+      ])
+      set({
+        user: data.user,
+        profile: bootstrap.profile,
+        subscription: bootstrap.subscription,
+        enrolledFormationIds: enrollments,
+        isLoading: false,
+      })
 
       // Best-effort : envoie l'email "Finalise ton inscription".
-      // L'utilisateur a déjà sa session active à ce stade, donc supabase
-      // injectera son JWT automatiquement. Si l'envoi échoue (Resend
-      // down, etc.) on log mais on ne bloque pas — l'inscription reste
-      // valide et l'utilisateur voit déjà la page abonnement.
       void supabase.functions
         .invoke('send-signup-email', { body: {} })
         .catch((err) => {
@@ -246,10 +276,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return { error: humanizeAuthError(error.message) }
     }
     if (data.user) {
-      const { profile, subscription } = await fetchProfileAndSubscription(
-        data.user.id,
-      )
-      set({ user: data.user, profile, subscription, isLoading: false })
+      const [bootstrap, enrollments] = await Promise.all([
+        fetchProfileAndSubscription(data.user.id),
+        fetchUserEnrollments(data.user.id),
+      ])
+      set({
+        user: data.user,
+        profile: bootstrap.profile,
+        subscription: bootstrap.subscription,
+        enrolledFormationIds: enrollments,
+        isLoading: false,
+      })
     } else {
       set({ isLoading: false })
     }
@@ -272,25 +309,29 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     set({ isLoading: true })
-    // Ordre : on cleanup AVANT le signOut côté Supabase pour annuler
-    // les mutations en cours pendant que le JWT est encore valide
-    // (sinon une mutation tardive partirait avec un JWT révoqué et
-    // déclencherait un toast d'erreur 401).
     clearAuthSideEffects()
     await supabase.auth.signOut()
-    set({ user: null, profile: null, subscription: null, isLoading: false })
-    // Note : le listener onAuthStateChange ci-dessus va lui aussi être
-    // déclenché par supabase.auth.signOut() avec event=SIGNED_OUT et
-    // re-exécuter clearAuthSideEffects(). L'opération est idempotente
-    // (clear sur cache vide = no-op, reset() sur store déjà vide aussi)
-    // donc pas de souci.
+    set({
+      user: null,
+      profile: null,
+      subscription: null,
+      enrolledFormationIds: [],
+      isLoading: false,
+    })
   },
 
   refreshUserData: async () => {
     const user = get().user
     if (!user) return
-    const { profile, subscription } = await fetchProfileAndSubscription(user.id)
-    set({ profile, subscription })
+    const [bootstrap, enrollments] = await Promise.all([
+      fetchProfileAndSubscription(user.id),
+      fetchUserEnrollments(user.id),
+    ])
+    set({
+      profile: bootstrap.profile,
+      subscription: bootstrap.subscription,
+      enrolledFormationIds: enrollments,
+    })
   },
 
   isAuthenticated: () => get().user !== null,
@@ -298,11 +339,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const sub = get().subscription
     if (!sub) return false
     if (sub.status !== 'active' && sub.status !== 'trialing') return false
-    // Cohérence avec is_active_member() côté DB (cf. 0001) qui exige
-    // current_period_end IS NULL OR current_period_end > now(). Sans ce
-    // check, l'UI peut considérer un membre "actif" alors que sa période
-    // est techniquement expirée → toutes ses mutations seraient ensuite
-    // bloquées par RLS sans que l'UI ne l'explique clairement.
     if (
       sub.current_period_end &&
       new Date(sub.current_period_end) < new Date()
@@ -312,6 +348,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return true
   },
   isAdmin: () => get().profile?.role === 'admin',
+  hasFormationAccess: () => get().enrolledFormationIds.length > 0,
 }))
 
 function humanizeAuthError(msg: string): string {

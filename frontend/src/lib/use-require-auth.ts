@@ -28,6 +28,7 @@ export function useRequireAuth(opts: RequireAuthOptions = {}): boolean {
   const user = useAuthStore((s) => s.user)
   const profile = useAuthStore((s) => s.profile)
   const subscription = useAuthStore((s) => s.subscription)
+  const enrolledFormationIds = useAuthStore((s) => s.enrolledFormationIds)
 
   useEffect(() => {
     if (!isInitialized) return
@@ -44,7 +45,8 @@ export function useRequireAuth(opts: RequireAuthOptions = {}): boolean {
       const isAdmin = profile?.role === 'admin'
       const active =
         subscription?.status === 'active' || subscription?.status === 'trialing'
-      if (!active && !isAdmin) {
+      const hasFormationAccess = (enrolledFormationIds?.length ?? 0) > 0
+      if (!active && !isAdmin && !hasFormationAccess) {
         navigate({ to: '/abonnement' })
         return
       }
@@ -62,6 +64,7 @@ export function useRequireAuth(opts: RequireAuthOptions = {}): boolean {
     user,
     profile,
     subscription,
+    enrolledFormationIds,
     navigate,
     opts.requireOnboarded,
     opts.requireMember,
@@ -74,10 +77,11 @@ export function useRequireAuth(opts: RequireAuthOptions = {}): boolean {
     const isAdmin = profile?.role === 'admin'
     const active =
       subscription?.status === 'active' || subscription?.status === 'trialing'
+    const hasFormationAccess = (enrolledFormationIds?.length ?? 0) > 0
     const isPaymentReturn =
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('payment') === 'success'
-    if (!active && !isAdmin && !isPaymentReturn) return false
+    if (!active && !isAdmin && !hasFormationAccess && !isPaymentReturn) return false
   }
   if (opts.requireAdmin && profile?.role !== 'admin') return false
   return true

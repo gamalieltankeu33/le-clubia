@@ -323,7 +323,9 @@ export type Database = {
           is_published: boolean
           is_premium: boolean
           is_challenge_allowed: boolean
+          is_free: boolean
           base_participants_count: number
+          invite_token: string
           created_at: string
           updated_at: string
         }
@@ -339,7 +341,9 @@ export type Database = {
           is_published?: boolean
           is_premium?: boolean
           is_challenge_allowed?: boolean
+          is_free?: boolean
           base_participants_count?: number
+          invite_token?: string
           created_at?: string
           updated_at?: string
         }
@@ -355,7 +359,9 @@ export type Database = {
           is_published?: boolean
           is_premium?: boolean
           is_challenge_allowed?: boolean
+          is_free?: boolean
           base_participants_count?: number
+          invite_token?: string
           created_at?: string
           updated_at?: string
         }
@@ -1190,3 +1196,17 @@ export interface PublicPricingPlan {
   description: string | null
   monthly_price_xof: number
 }
+
+export interface FormationInvitePreview {
+  id: string
+  slug: string
+  title: string
+  description: string | null
+  category: string
+  cover_image_url: string | null
+  level: FormationLevel
+  duration_minutes: number
+  total_chapters: number
+  is_published: boolean
+}
+

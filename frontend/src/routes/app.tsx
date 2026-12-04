@@ -16,12 +16,11 @@ function AppLayout() {
     document.body.style.pointerEvents = ''
   }, [pathname])
 
-  // requireMember:true verrouille toute la zone /app/* derrière un
-  // abonnement actif (Chariow). Les admins et le retour de paiement
-  // (?payment=success) sont gérés en bypass dans useRequireAuth.
-  // PaymentSuccessHandler est désormais monté à la racine
-  // (__root.tsx) pour survivre aux redirections.
-  const allowed = useRequireAuth({ requireOnboarded: true, requireMember: true })
+  // Tout compte connecté entre dans /app, même sans abonnement : un compte
+  // gratuit voit tout le catalogue (verrouillé), ouvre les formations
+  // gratuites, et chaque page réservée affiche son écran de déblocage
+  // (useIsGuestFormationUser). Les vidéos restent protégées par la RLS.
+  const allowed = useRequireAuth({ requireOnboarded: true })
   if (!allowed) return null
 
   return (

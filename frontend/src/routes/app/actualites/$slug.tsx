@@ -14,13 +14,19 @@ import {
 import { MarkdownRenderer } from '@/components/coach/markdown-renderer'
 import { NewsCommentSection } from '@/components/news/news-comment-section'
 import { cn } from '@/lib/utils'
+import { ClubMemberLockedScreen, useIsGuestFormationUser } from '@/components/shared/premium-lock'
 
 export const Route = createFileRoute('/app/actualites/$slug')({
   component: NewsDetailPage,
 })
 
 function NewsDetailPage() {
+  const isGuestFormation = useIsGuestFormationUser()
   const { slug } = Route.useParams()
+
+  if (isGuestFormation) {
+    return <ClubMemberLockedScreen featureName="cet article d'actualité" />
+  }
 
   const query = useQuery({
     queryKey: ['news-article', slug],

@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { AvatarDisplay } from '@/components/avatar-display'
 import { cn } from '@/lib/utils'
 import { formatMemberNumber } from '@/lib/format-member-number'
+import { ClubMemberLockedScreen, useIsGuestFormationUser } from '@/components/shared/premium-lock'
 
 export const Route = createFileRoute('/app/classement')({
   component: LeaderboardPage,
@@ -25,11 +26,16 @@ async function fetchLeaderboard() {
 }
 
 function LeaderboardPage() {
+  const isGuestFormation = useIsGuestFormationUser()
   const { data: members, isLoading, isError, refetch } = useQuery({
     queryKey: ['leaderboard'],
     queryFn: fetchLeaderboard,
     staleTime: 60 * 1000,
   })
+
+  if (isGuestFormation) {
+    return <ClubMemberLockedScreen featureName="le classement des membres" />
+  }
 
   const top3 = (members ?? []).slice(0, 3)
   const rest = (members ?? []).slice(3)
