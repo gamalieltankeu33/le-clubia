@@ -10,13 +10,13 @@ import { isMaketouPlan } from './maketou'
  * Règles :
  *   1. Membre actif (ou admin)
  *      a. onboarding pas fini → /onboarding
- *      b. onboarding fini     → /app/communaute
+ *      b. onboarding fini     → /app/dashboard
  *   2. Compte gratuit (ou invité sur une formation)
  *      a. formule choisie sur la landing et onboarding pas fait → /checkout
  *         (il voulait payer : on le laisse finir ; /paiement le renvoie
  *         ensuite sur l'onboarding)
  *      b. onboarding pas fini → /onboarding
- *      c. sinon               → /app/formations
+ *      c. sinon               → /app/dashboard (accueil de présentation)
  *
  * Retourne `null` uniquement si le profile n'est pas encore chargé
  * (cas anormal — le caller renvoie l'utilisateur sur la landing).
@@ -36,12 +36,12 @@ export function nextRouteAfterAuth(
 
   // 1. Membre actif / admin
   if (isActive || isAdmin) {
-    return profile.onboarding_completed ? '/app/communaute' : '/onboarding'
+    return profile.onboarding_completed ? '/app/dashboard' : '/onboarding'
   }
 
   // 2. Compte gratuit
   if (!profile.onboarding_completed) {
     return isMaketouPlan(profile.desired_plan_id) ? '/checkout' : '/onboarding'
   }
-  return '/app/formations'
+  return '/app/dashboard'
 }

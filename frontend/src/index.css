@@ -469,3 +469,77 @@
     -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
   }
 }
+
+/* =====================================================================
+   Espace membre — thème clair / sombre
+   Le thème est posé sur <html data-club-theme="…"> par useClubTheme()
+   tant qu'on est dans l'espace membre (et l'onboarding). La landing a
+   son propre thème (--lv-*) et n'est pas concernée.
+   ===================================================================== */
+html[data-club-theme] {
+  --club-accent: #2563EB;
+  --club-accent-soft: rgb(37 99 235 / 0.1);
+  --club-accent-ink: #FFFFFF;
+  --club-shell: #FFFFFF;
+  --club-raised: #F4F4F5;
+}
+
+html[data-club-theme="dark"] {
+  color-scheme: dark;
+  --background: #0E0E10;
+  --background-pure: #0E0E10;
+  --foreground: #F4F4F5;
+  --foreground-soft: #E4E4E7;
+  --card: #17171A;
+  --card-elevated: #1D1D21;
+  --card-foreground: #F4F4F5;
+  --popover: #1D1D21;
+  --popover-foreground: #F4F4F5;
+  --primary: #3B82F6;
+  --primary-light: #60A5FA;
+  --primary-foreground: #FFFFFF;
+  --secondary: #222226;
+  --secondary-foreground: #F4F4F5;
+  --muted: #222226;
+  --muted-foreground: #A1A1AA;
+  --border: #2A2A2F;
+  --input: #2A2A2F;
+  --ring: #3B82F6;
+  --glass-bg: rgba(23, 23, 26, 0.7);
+  --black-cta: #F4F4F5;
+  --black-cta-foreground: #0E0E10;
+  --club-accent: #3B82F6;
+  --club-accent-soft: rgb(59 130 246 / 0.16);
+  --club-shell: #121214;
+  --club-raised: #1D1D21;
+}
+
+/* Anciennes pages aux couleurs codées en dur : on les ramène au thème
+   sombre sans tout réécrire. */
+html[data-club-theme="dark"] .bg-white { background-color: var(--card); }
+html[data-club-theme="dark"] .bg-gray-50,
+html[data-club-theme="dark"] .bg-gray-100,
+html[data-club-theme="dark"] .bg-slate-50,
+html[data-club-theme="dark"] .bg-slate-100,
+html[data-club-theme="dark"] .bg-zinc-50,
+html[data-club-theme="dark"] .bg-neutral-50 { background-color: var(--secondary); }
+html[data-club-theme="dark"] .text-gray-900,
+html[data-club-theme="dark"] .text-gray-800,
+html[data-club-theme="dark"] .text-slate-900,
+html[data-club-theme="dark"] .text-slate-800,
+html[data-club-theme="dark"] .text-black { color: var(--foreground); }
+html[data-club-theme="dark"] .text-gray-700,
+html[data-club-theme="dark"] .text-gray-600,
+html[data-club-theme="dark"] .text-gray-500,
+html[data-club-theme="dark"] .text-slate-700,
+html[data-club-theme="dark"] .text-slate-600,
+html[data-club-theme="dark"] .text-slate-500 { color: var(--muted-foreground); }
+html[data-club-theme="dark"] .border-gray-100,
+html[data-club-theme="dark"] .border-gray-200,
+html[data-club-theme="dark"] .border-slate-100,
+html[data-club-theme="dark"] .border-slate-200 { border-color: var(--border); }
+
+@keyframes club-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

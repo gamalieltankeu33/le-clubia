@@ -28,7 +28,7 @@ function PendingApprovalPage() {
   // Si le membre est déjà validé / actif, redirection immédiate vers l'application
   useEffect(() => {
     if (active) {
-      navigate({ to: '/app/communaute' })
+      navigate({ to: '/app/dashboard' })
     }
   }, [active, navigate])
 
@@ -58,7 +58,7 @@ function PendingApprovalPage() {
 
       if (nowActive) {
         toast.success('Abonnement validé ! Bienvenue dans le Club IA.')
-        navigate({ to: '/app/communaute' })
+        navigate({ to: '/app/dashboard' })
       } else {
         toast.info('Abonnement toujours en cours de validation par l’équipe.')
       }

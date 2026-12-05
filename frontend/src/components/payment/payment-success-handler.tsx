@@ -51,7 +51,7 @@ export function PaymentSuccessHandler() {
           if (profile && !profile.onboarding_completed) {
             navigate({ to: '/onboarding' })
           } else {
-            navigate({ to: '/app/communaute' })
+            navigate({ to: '/app/dashboard' })
           }
         } else if (data?.status === 'pending') {
           toast.info(

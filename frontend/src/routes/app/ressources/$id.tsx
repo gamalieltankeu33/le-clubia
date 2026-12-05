@@ -53,10 +53,8 @@ function ResourceDetailPage() {
   const isTrial = useIsTrialUser()
   const isChallenge = useIsChallengeUser()
 
-  if (isGuest) {
-    return <ClubMemberLockedScreen featureName="les Ressources" />
-  }
-
+  // Les guides sont ouverts à tout compte ; seuls les guides « premium »
+  // restent réservés (aux membres pour un compte gratuit).
   const query = useQuery({
     queryKey: ['resource-detail', id],
     queryFn: () => fetchResource(id),
@@ -86,15 +84,15 @@ function ResourceDetailPage() {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
         <h1 className="font-display text-3xl font-semibold tracking-tight">
-          Ressource introuvable
+          Guide introuvable
         </h1>
         <p className="mt-3 text-[var(--muted-foreground)]">
-          Cette ressource n'existe plus ou n'est pas accessible.
+          Ce guide n’existe plus ou n'est pas accessible.
         </p>
         <Button asChild className="mt-6">
           <Link to="/app/ressources">
             <ArrowLeft className="h-4 w-4" />
-            Retour à la bibliothèque
+            Retour aux guides
           </Link>
         </Button>
       </div>
@@ -105,6 +103,9 @@ function ResourceDetailPage() {
 
   // Verrou Plan Découverte : on intercepte avant le rendu du contenu pour
   // ne JAMAIS exposer signed URL, content texte ou external_url premium.
+  if (r.is_premium && isGuest) {
+    return <ClubMemberLockedScreen featureName="ce guide" />
+  }
   if (r.is_premium && isTrial) {
     return <PremiumLockedScreen backTo="/app/ressources" itemKind="ressource" />
   }

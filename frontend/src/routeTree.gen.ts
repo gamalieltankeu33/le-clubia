@@ -37,6 +37,8 @@ import { Route as AppProfilRouteImport } from './routes/app/profil'
 import { Route as AppMessagesRouteImport } from './routes/app/messages'
 import { Route as AppEventsRouteImport } from './routes/app/events'
 import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
+import { Route as AppContactRouteImport } from './routes/app/contact'
+import { Route as AppCompteRouteImport } from './routes/app/compte'
 import { Route as AppClassementRouteImport } from './routes/app/classement'
 import { Route as AppChallengesRouteImport } from './routes/app/challenges'
 import { Route as AppAdminRouteImport } from './routes/app/admin'
@@ -208,6 +210,16 @@ const AppEventsRoute = AppEventsRouteImport.update({
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContactRoute = AppContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCompteRoute = AppCompteRouteImport.update({
+  id: '/compte',
+  path: '/compte',
   getParentRoute: () => AppRoute,
 } as any)
 const AppClassementRoute = AppClassementRouteImport.update({
@@ -396,6 +408,8 @@ export interface FileRoutesByFullPath {
   '/app/admin': typeof AppAdminRouteWithChildren
   '/app/challenges': typeof AppChallengesRoute
   '/app/classement': typeof AppClassementRoute
+  '/app/compte': typeof AppCompteRoute
+  '/app/contact': typeof AppContactRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/events': typeof AppEventsRoute
   '/app/messages': typeof AppMessagesRoute
@@ -455,6 +469,8 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/app/challenges': typeof AppChallengesRoute
   '/app/classement': typeof AppClassementRoute
+  '/app/compte': typeof AppCompteRoute
+  '/app/contact': typeof AppContactRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/events': typeof AppEventsRoute
   '/app/messages': typeof AppMessagesRoute
@@ -518,6 +534,8 @@ export interface FileRoutesById {
   '/app/admin': typeof AppAdminRouteWithChildren
   '/app/challenges': typeof AppChallengesRoute
   '/app/classement': typeof AppClassementRoute
+  '/app/compte': typeof AppCompteRoute
+  '/app/contact': typeof AppContactRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/events': typeof AppEventsRoute
   '/app/messages': typeof AppMessagesRoute
@@ -582,6 +600,8 @@ export interface FileRouteTypes {
     | '/app/admin'
     | '/app/challenges'
     | '/app/classement'
+    | '/app/compte'
+    | '/app/contact'
     | '/app/dashboard'
     | '/app/events'
     | '/app/messages'
@@ -641,6 +661,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/app/challenges'
     | '/app/classement'
+    | '/app/compte'
+    | '/app/contact'
     | '/app/dashboard'
     | '/app/events'
     | '/app/messages'
@@ -703,6 +725,8 @@ export interface FileRouteTypes {
     | '/app/admin'
     | '/app/challenges'
     | '/app/classement'
+    | '/app/compte'
+    | '/app/contact'
     | '/app/dashboard'
     | '/app/events'
     | '/app/messages'
@@ -962,6 +986,20 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/app/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/contact': {
+      id: '/app/contact'
+      path: '/contact'
+      fullPath: '/app/contact'
+      preLoaderRoute: typeof AppContactRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/compte': {
+      id: '/app/compte'
+      path: '/compte'
+      fullPath: '/app/compte'
+      preLoaderRoute: typeof AppCompteRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/classement': {
@@ -1241,6 +1279,8 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRouteWithChildren
   AppChallengesRoute: typeof AppChallengesRoute
   AppClassementRoute: typeof AppClassementRoute
+  AppCompteRoute: typeof AppCompteRoute
+  AppContactRoute: typeof AppContactRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppEventsRoute: typeof AppEventsRoute
   AppMessagesRoute: typeof AppMessagesRoute
@@ -1263,6 +1303,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRouteWithChildren,
   AppChallengesRoute: AppChallengesRoute,
   AppClassementRoute: AppClassementRoute,
+  AppCompteRoute: AppCompteRoute,
+  AppContactRoute: AppContactRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppEventsRoute: AppEventsRoute,
   AppMessagesRoute: AppMessagesRoute,

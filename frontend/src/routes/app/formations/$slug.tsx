@@ -1078,155 +1078,165 @@ function EnrollmentSection({
  */
 function LockedFormationView({ outline }: { outline: OutlineData }) {
   const { formation, chapters } = outline
-  const [picked, setPicked] = useState<OutlineChapter | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
   const totalMinutes =
     chapters.reduce((sum, c) => sum + (c.duration_minutes || 0), 0) || formation.duration_minutes
 
+  async function share() {
+    const url = `${window.location.origin}/app/formations/${formation.slug}`
+    try {
+      if (navigator.share) await navigator.share({ title: formation.title, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        toast.success('Lien copié')
+      }
+    } catch {
+      /* partage annulé */
+    }
+  }
+
+  const stats: [string, string][] = [
+    ['Leçons', String(chapters.length)],
+    ['Durée', formatDuration(totalMinutes)],
+    ['Accès', 'Membres'],
+    ['Progression', '0 %'],
+  ]
+
   return (
-    <div className="pb-16">
-      <div className="mx-auto max-w-6xl px-6 pt-8">
-        <Button variant="outline" size="sm" asChild>
-          <Link to="/app/formations">
-            <ArrowLeft className="h-4 w-4" />
-            Retour au catalogue
-          </Link>
-        </Button>
-      </div>
+    <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <Link
+        to="/app/formations"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Tous les programmes
+      </Link>
 
-      <div className="mx-auto max-w-6xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mt-6 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm md:grid md:grid-cols-[1fr_320px]"
-        >
-          <div className="p-6 md:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[var(--primary)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--primary)]">
-                {formation.category}
-              </span>
-              <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-medium text-[var(--muted-foreground)]">
-                {LEVEL_LABELS[formation.level]}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-700">
-                <Lock className="h-3 w-3" />
-                Réservée aux membres
-              </span>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+        <p className="mt-6 text-sm font-medium text-[var(--muted-foreground)]">
+          {formation.category} · {LEVEL_LABELS[formation.level]}
+        </p>
+        <h1 className="mt-1 max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{formation.title}</h1>
+
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
+          {stats.map(([k, v]) => (
+            <div key={k} className="bg-[var(--card)] px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">{k}</dt>
+              <dd className="mt-0.5 font-display text-lg font-bold">{v}</dd>
             </div>
+          ))}
+        </dl>
 
-            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
-              {formation.title}
-            </h1>
+        <div className="relative mt-6 overflow-hidden rounded-3xl border border-[var(--border)]">
+          {formation.cover_image_url ? (
+            <img src={formation.cover_image_url} alt="" className="aspect-[21/9] w-full object-cover" />
+          ) : (
+            <div className="aspect-[21/9] w-full bg-gradient-to-br from-[#0F1E4D] to-[#2563EB]" />
+          )}
+          <button
+            type="button"
+            onClick={() => void share()}
+            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/75"
+          >
+            <Link2 className="h-4 w-4" />
+            Partager
+          </button>
+        </div>
+      </motion.div>
 
-            {formation.description && (
-              <div className="mt-4 max-w-3xl text-[var(--muted-foreground)]">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-8">
+          {formation.description && (
+            <section>
+              <h2 className="font-display text-xl font-bold tracking-tight">À propos</h2>
+              <div className="mt-2 text-[var(--muted-foreground)]">
                 <MarkdownRenderer content={formation.description} />
               </div>
-            )}
-
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--muted-foreground)]">
-              <span className="inline-flex items-center gap-1.5">
-                <PlayCircle className="h-4 w-4" />
-                {chapters.length} leçon{chapters.length > 1 ? 's' : ''}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4" />
-                {formatDuration(totalMinutes)}
-              </span>
-              {formation.base_participants_count > 0 && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Users className="h-4 w-4" />
-                  {formation.base_participants_count}+ apprenants
-                </span>
-              )}
-            </div>
-          </div>
-
-          {formation.cover_image_url && (
-            <div className="hidden md:block">
-              <img src={formation.cover_image_url} alt="" className="h-full w-full object-cover" />
-            </div>
+            </section>
           )}
-        </motion.div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-            <h2 className="px-1 pb-2 text-sm font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-              Programme
+          <section>
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
+              Contenu du programme
             </h2>
             {chapters.length === 0 ? (
-              <p className="px-1 py-6 text-sm text-[var(--muted-foreground)]">
-                Les leçons de cette formation arrivent bientôt.
-              </p>
+              <p className="mt-4 text-sm text-[var(--muted-foreground)]">Les leçons arrivent bientôt.</p>
             ) : (
-              <ol className="space-y-1.5">
-                {chapters.map((c, i) => {
-                  const active = picked?.id === c.id
-                  return (
-                    <li key={c.id}>
+              <ol className="mt-3 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+                {chapters.map((c, i) => (
+                  <li key={c.id}>
+                    {picked === c.id ? (
+                      <div className="flex items-center justify-between gap-3 bg-[var(--club-accent-soft)] px-4 py-3.5">
+                        <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--club-accent)]">
+                          <Lock className="h-4 w-4" />
+                          Rejoins Le Club pour débloquer cette leçon
+                        </span>
+                        <Link to="/abonnement" className="shrink-0 text-sm font-semibold text-[var(--club-accent)] underline">
+                          Rejoindre
+                        </Link>
+                      </div>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => setPicked(c)}
-                        className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors ${
-                          active
-                            ? 'border-[var(--primary)]/40 bg-[var(--primary)]/5'
-                            : 'border-transparent hover:bg-[var(--secondary)]'
-                        }`}
+                        onClick={() => setPicked(c.id)}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--club-raised)]"
                       >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary)] text-xs font-semibold text-[var(--muted-foreground)]">
+                        <span className="w-6 shrink-0 text-sm font-semibold tabular-nums text-[var(--muted-foreground)]">
                           {i + 1}
                         </span>
-                        <span className="flex-1 text-sm font-medium">{c.title}</span>
+                        <PlayCircle className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.title}</span>
                         {c.duration_minutes > 0 && (
-                          <span className="text-xs text-[var(--muted-foreground)]">
+                          <span className="shrink-0 text-xs tabular-nums text-[var(--muted-foreground)]">
                             {formatDuration(c.duration_minutes)}
                           </span>
                         )}
-                        <Lock className="h-4 w-4 shrink-0 text-[var(--muted-foreground)]" />
+                        <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--muted-foreground)]" />
                       </button>
-                    </li>
-                  )
-                })}
+                    )}
+                  </li>
+                ))}
               </ol>
             )}
           </section>
-
-          <aside className="lg:sticky lg:top-6 h-fit rounded-2xl border border-[var(--primary)]/25 bg-gradient-to-br from-[var(--primary)]/5 to-white p-6 text-center shadow-sm">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary)]/10 text-[var(--primary)]">
-              <Lock className="h-6 w-6" />
-            </span>
-            {picked ? (
-              <>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Leçon {chapters.findIndex((c) => c.id === picked.id) + 1}
-                </p>
-                <h3 className="mt-1 font-display text-lg font-semibold tracking-tight">{picked.title}</h3>
-                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                  Cette leçon est réservée aux membres du Club IA.
-                </p>
-              </>
-            ) : (
-              <>
-                <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">
-                  Débloque cette formation
-                </h3>
-                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-                  Les {chapters.length} leçons, et toutes les autres formations du Club, sont
-                  incluses dans l'abonnement.
-                </p>
-              </>
-            )}
-            <Button asChild className="mt-5 w-full">
-              <Link to="/abonnement">
-                <Sparkles className="h-4 w-4" />
-                Débloquer tout le Club
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" className="mt-2 w-full">
-              <Link to="/app/formations">Voir les formations gratuites</Link>
-            </Button>
-          </aside>
         </div>
+
+        <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <h3 className="font-display text-xl font-bold tracking-tight">Deviens membre du Club</h3>
+            <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
+              Ce programme et tous les autres sont inclus dans l'abonnement.
+            </p>
+            <Link
+              to="/abonnement"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--club-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+            >
+              <Sparkles className="h-4 w-4" />
+              Rejoindre Le Club
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">Ce qui est inclus</h3>
+            <ul className="mt-4 space-y-3 text-sm">
+              <li className="flex items-center gap-3">
+                <PlayCircle className="h-4 w-4 text-[var(--club-accent)]" />
+                {chapters.length} leçons vidéo
+              </li>
+              <li className="flex items-center gap-3">
+                <Clock className="h-4 w-4 text-[var(--club-accent)]" />
+                {formatDuration(totalMinutes)} de contenu
+              </li>
+              <li className="flex items-center gap-3">
+                <CheckCircle2 className="h-4 w-4 text-[var(--club-accent)]" />
+                Suivi de ta progression
+              </li>
+              <li className="flex items-center gap-3">
+                <Star className="h-4 w-4 text-[var(--club-accent)]" />
+                Certificat à la fin
+              </li>
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   )

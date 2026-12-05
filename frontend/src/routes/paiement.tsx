@@ -41,7 +41,7 @@ function PaymentReturnPage() {
     await refreshUserData()
     const { profile } = useAuthStore.getState()
     // Onboarding pas encore fait → il démarre tout de suite.
-    setTimeout(() => navigate({ to: profile?.onboarding_completed ? '/app/communaute' : '/onboarding' }), 1200)
+    setTimeout(() => navigate({ to: profile?.onboarding_completed ? '/app/dashboard' : '/onboarding' }), 1200)
   }, [navigate, refreshUserData])
 
   const check = useCallback(async () => {

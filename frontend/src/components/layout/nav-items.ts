@@ -1,28 +1,4 @@
-import {
-  BookOpen,
-  CalendarDays,
-  CheckCircle,
-  Compass,
-  GraduationCap,
-  Home,
-  MessageSquare,
-  MessagesSquare,
-  Newspaper,
-  PlayCircle,
-  Target,
-  Trophy,
-  Video,
-  Bookmark,
-  HelpCircle,
-  type LucideIcon,
-} from 'lucide-react'
-
-export interface SubNavItem {
-  /** Chemin + éventuelle query string (ex: /app/events?tab=replays). */
-  href: string
-  label: string
-  icon: LucideIcon
-}
+import { CalendarDays, Compass, GraduationCap, Home, LifeBuoy, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   to: string
@@ -30,58 +6,15 @@ export interface NavItem {
   icon: LucideIcon
   /** Préfixe qui garde l'onglet actif sur les sous-pages. */
   matchPrefix: string
-  /** Accessible sans abonnement (sinon un cadenas s'affiche pour un compte gratuit). */
-  free?: boolean
-  /** Sous-menu affiché sous l'onglet quand il est actif. */
-  children?: SubNavItem[]
 }
 
-/** Menu principal : le même partout (barre latérale, tiroir mobile). */
+/** Menu de l'espace membre (barre latérale, tiroir et barre mobile). */
 export const MAIN_NAV: NavItem[] = [
-  { to: '/app/dashboard', label: 'Accueil', icon: Home, matchPrefix: '/app/dashboard', free: true },
-  {
-    to: '/app/formations',
-    label: 'Programmes',
-    icon: GraduationCap,
-    matchPrefix: '/app/formations',
-    free: true,
-    children: [
-      { href: '/app/formations', label: 'Tous les programmes', icon: BookOpen },
-      { href: '/app/formations?filter=progress', label: 'En cours', icon: PlayCircle },
-      { href: '/app/formations?filter=done', label: 'Terminés', icon: CheckCircle },
-    ],
-  },
+  { to: '/app/dashboard', label: 'Accueil', icon: Home, matchPrefix: '/app/dashboard' },
+  { to: '/app/formations', label: 'Programmes', icon: GraduationCap, matchPrefix: '/app/formations' },
   { to: '/app/ressources', label: 'Guides', icon: Compass, matchPrefix: '/app/ressources' },
-  {
-    to: '/app/events',
-    label: 'Événements',
-    icon: CalendarDays,
-    matchPrefix: '/app/events',
-    children: [
-      { href: '/app/events', label: 'À venir', icon: CalendarDays },
-      { href: '/app/events?tab=replays', label: 'Replays', icon: Video },
-    ],
-  },
-  {
-    to: '/app/communaute',
-    label: 'Communauté',
-    icon: MessagesSquare,
-    matchPrefix: '/app/communaute',
-    children: [
-      { href: '/app/communaute', label: 'Discussions', icon: MessagesSquare },
-      { href: '/app/communaute?category=questions', label: 'Questions & entraide', icon: HelpCircle },
-      { href: '/app/communaute?category=victoires', label: 'Victoires', icon: Trophy },
-      { href: '/app/communaute?filter=saved', label: 'Enregistrés', icon: Bookmark },
-    ],
-  },
-]
-
-/** Le reste, rangé sous « Plus ». */
-export const MORE_NAV: NavItem[] = [
-  { to: '/app/challenges', label: 'Challenges', icon: Target, matchPrefix: '/app/challenges' },
-  { to: '/app/messages', label: 'Messagerie', icon: MessageSquare, matchPrefix: '/app/messages' },
-  { to: '/app/actualites', label: 'Actualités', icon: Newspaper, matchPrefix: '/app/actualites' },
-  { to: '/app/classement', label: 'Classement', icon: Trophy, matchPrefix: '/app/classement' },
+  { to: '/app/events', label: 'Événements', icon: CalendarDays, matchPrefix: '/app/events' },
+  { to: '/app/contact', label: 'Contact', icon: LifeBuoy, matchPrefix: '/app/contact' },
 ]
 
 const TITLES: [string, string][] = [
@@ -89,14 +22,8 @@ const TITLES: [string, string][] = [
   ['/app/formations', 'Programmes'],
   ['/app/ressources', 'Guides'],
   ['/app/events', 'Événements'],
-  ['/app/communaute', 'Communauté'],
-  ['/app/challenges', 'Challenges'],
-  ['/app/messages', 'Messagerie'],
-  ['/app/actualites', 'Actualités'],
-  ['/app/classement', 'Classement'],
-  ['/app/membres', 'Membres'],
-  ['/app/profil', 'Mon compte'],
-  ['/app/search', 'Recherche'],
+  ['/app/contact', 'Contact'],
+  ['/app/compte', 'Mon compte'],
   ['/app/admin', 'Administration'],
 ]
 

@@ -18,6 +18,8 @@ import { useAuthStore } from '@/stores/auth-store'
 import { nextRouteAfterAuth } from '@/lib/auth-redirect'
 import { sanitizeName } from '@/lib/sanitize-profile'
 import { cn } from '@/lib/utils'
+import { AI_LEVELS, HEARD_FROM, LEARNING_GOALS } from '@/lib/questionnaire'
+import { useClubTheme } from '@/lib/club-theme'
 import confetti from 'canvas-confetti'
 
 export const Route = createFileRoute('/onboarding')({
@@ -38,36 +40,6 @@ const INTERESTS = [
   'Monétisation',
 ] as const
 
-// Questionnaire léger : les réponses vont dans profiles (ai_level,
-// learning_goal, heard_from) pour que le back-office analyse les besoins.
-const AI_LEVELS = [
-  'Je débute complètement',
-  "J'utilise ChatGPT de temps en temps",
-  "J'utilise l'IA chaque semaine",
-  "L'IA fait partie de mon travail",
-] as const
-
-const LEARNING_GOALS = [
-  'Gagner du temps au travail',
-  'Lancer un business avec l\'IA',
-  'Créer du contenu',
-  'Trouver un emploi ou changer de métier',
-  'Proposer mes services en freelance',
-  'Comprendre et rester à jour',
-] as const
-
-const HEARD_FROM = [
-  'Instagram',
-  'TikTok',
-  'YouTube',
-  'Facebook',
-  'WhatsApp',
-  'LinkedIn',
-  'Un ami ou un collègue',
-  'Recherche Google',
-  'Autre',
-] as const
-
 type Step = 1 | 2 | 3 | 4 | 5
 const LAST_STEP: Step = 5
 
@@ -78,6 +50,7 @@ function OnboardingPage() {
   const profile = useAuthStore((s) => s.profile)
   const refreshUserData = useAuthStore((s) => s.refreshUserData)
 
+  useClubTheme()
   const [step, setStep] = useState<Step>(1)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -247,8 +220,8 @@ function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--background)]">
-      <header className="border-b border-[var(--border)]">
+    <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)]">
+      <header>
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-5 sm:px-6">
           <BrandLogo size="sm" variant="primary" className="sm:hidden" />
           <BrandLogo
@@ -260,14 +233,14 @@ function OnboardingPage() {
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-6 sm:py-12">
-        <div className="w-full max-w-xl">
+      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-4 sm:items-center sm:px-6">
+        <div className="w-full max-w-xl rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xl shadow-black/5 sm:p-10">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <StepWrap key="step1">
                 <StepHeader
                   title="Faisons connaissance"
-                  subtitle="Ton prénom et ton nom apparaîtront sur ton profil et tes posts."
+                  subtitle="Ton prénom et ton nom apparaîtront sur tes certificats."
                 />
                 <div className="mt-8 space-y-5">
                   <div className="space-y-2">
@@ -333,7 +306,7 @@ function OnboardingPage() {
                         className={cn(
                           'flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors',
                           selected
-                            ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+                            ? 'border-transparent bg-[var(--club-accent)] text-white'
                             : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--muted-foreground)]',
                         )}
                       >
@@ -428,9 +401,7 @@ function OnboardingPage() {
                     Bienvenue dans Le Club, {firstName}&nbsp;!
                   </h1>
                   <p className="mx-auto mt-4 max-w-md text-[var(--muted-foreground)]">
-                    Tu fais maintenant partie d'une communauté francophone de
-                    passionnés. Découvre formations, posts, actualités et
-                    ressources — tout est prêt pour toi.
+                    Tes programmes, les guides et les prochains lives t'attendent.
                   </p>
                 </div>
                 <div className="mt-10 flex justify-center">
@@ -466,9 +437,9 @@ function StepIndicator({ step }: { step: Step }) {
           className={cn(
             'h-1.5 rounded-full transition-all',
             n === step
-              ? 'w-8 bg-[var(--primary)]'
+              ? 'w-8 bg-[var(--club-accent)]'
               : n < step
-                ? 'w-4 bg-[var(--primary)]'
+                ? 'w-4 bg-[var(--club-accent)]'
                 : 'w-4 bg-[var(--border)]',
           )}
         />
@@ -562,7 +533,7 @@ function ChoiceGroup({
               className={cn(
                 'flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors',
                 selected
-                  ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  ? 'border-transparent bg-[var(--club-accent)] text-white'
                   : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--muted-foreground)]',
               )}
             >

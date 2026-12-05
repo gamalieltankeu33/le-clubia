@@ -1,12 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import {
-  Compass,
-  GraduationCap,
-  Home,
-  MessagesSquare,
-  MoreHorizontal,
-  type LucideIcon,
-} from 'lucide-react'
+import { MoreHorizontal, type LucideIcon } from 'lucide-react'
+import { MAIN_NAV } from './nav-items'
 import { haptic } from '@/lib/haptic'
 import { cn } from '@/lib/utils'
 
@@ -18,12 +12,8 @@ interface NavTab {
   matchPrefix?: string
 }
 
-const TABS: NavTab[] = [
-  { to: '/app/dashboard', label: 'Accueil', icon: Home, matchPrefix: '/app/dashboard' },
-  { to: '/app/formations', label: 'Programmes', icon: GraduationCap, matchPrefix: '/app/formations' },
-  { to: '/app/ressources', label: 'Guides', icon: Compass, matchPrefix: '/app/ressources' },
-  { to: '/app/communaute', label: 'Communauté', icon: MessagesSquare, matchPrefix: '/app/communaute' },
-]
+// Accueil, Programmes, Guides, Événements ; le reste est dans « Plus ».
+const TABS: NavTab[] = MAIN_NAV.slice(0, 4)
 
 /**
  * Bottom navigation visible uniquement sur < lg. Sur l'iPhone X+, la
@@ -39,7 +29,7 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-hidden border-t border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-hidden border-t border-[var(--border)] bg-[var(--club-shell)]/95 backdrop-blur-xl lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <ul className="flex h-[64px] w-full max-w-full items-stretch justify-around">
@@ -112,7 +102,7 @@ function ActiveIndicator({ visible }: { visible: boolean }) {
   return (
     <span
       aria-hidden
-      className="absolute left-1/2 top-0 h-0.5 w-10 -translate-x-1/2 rounded-full bg-[var(--accent)]"
+      className="absolute left-1/2 top-0 h-0.5 w-10 -translate-x-1/2 rounded-full bg-[var(--club-accent)]"
     />
   )
 }

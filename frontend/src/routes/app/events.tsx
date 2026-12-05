@@ -1,33 +1,38 @@
 import { useMemo, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Calendar,
-  CalendarDays,
-  CalendarPlus,
-  ExternalLink,
-  Loader2,
-  Mic2,
-  PlayCircle,
-  Sparkles,
-  Video,
-  X,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { useRequireAuth } from '@/lib/use-require-auth'
+import { CalendarDays, CalendarPlus, Lock, PlayCircle, Radio, Video, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Database, EventType } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 import { VideoEmbed } from '@/components/shared/video-embed'
-import {
-  useIsGuestFormationUser,
-  ClubMemberLockedScreen,
-} from '@/components/shared/premium-lock'
+import { useIsGuestFormationUser } from '@/components/shared/premium-lock'
+import { Page } from '@/components/club/page'
 
 type Event = Database['public']['Tables']['events']['Row']
 
+/** Ce que voit un compte gratuit : pas de lien de connexion ni de replay. */
+interface EventPreview {
+  id: string
+  title: string
+  description: string | null
+  type: EventType
+  speaker_name: string | null
+  starts_at: string
+  duration_minutes: number
+  cover_image_url: string | null
+  has_replay: boolean
+  meet_url?: string | null
+  replay_url?: string | null
+}
+
+type Tab = 'upcoming' | 'past' | 'replays'
+
 export const Route = createFileRoute('/app/events')({
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: search.tab === 'past' || search.tab === 'replays' ? (search.tab as Tab) : undefined,
+  }),
   component: EventsPage,
 })
 
@@ -38,13 +43,6 @@ const TYPE_LABELS: Record<EventType, string> = {
   other: 'Événement',
 }
 
-const TYPE_TONES: Record<EventType, string> = {
-  coaching: 'bg-[var(--primary)]/10 text-[var(--primary)]',
-  masterclass: 'bg-violet-100 text-violet-700',
-  qa: 'bg-emerald-100 text-emerald-700',
-  other: 'bg-[var(--secondary)] text-[var(--muted-foreground)]',
-}
-
 async function fetchUpcomingEvents(): Promise<Event[]> {
   const { data, error } = await supabase
     .from('events')
@@ -52,7 +50,7 @@ async function fetchUpcomingEvents(): Promise<Event[]> {
     .eq('is_published', true)
     .gte('starts_at', new Date(Date.now() - 30 * 60 * 1000).toISOString()) // tolérance 30 min en cours
     .order('starts_at', { ascending: true })
-    .limit(10)
+    .limit(30)
   if (error) throw error
   return (data ?? []) as Event[]
 }
@@ -64,21 +62,9 @@ async function fetchPastEvents(): Promise<Event[]> {
     .eq('is_published', true)
     .lt('starts_at', new Date(Date.now() - 30 * 60 * 1000).toISOString())
     .order('starts_at', { ascending: false })
-    .limit(12)
+    .limit(40)
   if (error) throw error
   return (data ?? []) as Event[]
-}
-
-function formatStartsAt(iso: string): string {
-  const d = new Date(iso)
-  return d.toLocaleDateString('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 }
 
 function isLiveNow(starts_at: string, duration_minutes: number): boolean {
@@ -129,288 +115,218 @@ function escapeIcs(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 }
 
+
+async function fetchPreview(): Promise<EventPreview[]> {
+  // @ts-expect-error - RPC custom non typée dans Database['public']['Functions']
+  const { data, error } = await supabase.rpc('get_events_preview')
+  if (error) throw error
+  return (data ?? []) as EventPreview[]
+}
+
+const CUTOFF_MS = 30 * 60 * 1000
+
 function EventsPage() {
   const isGuest = useIsGuestFormationUser()
-  const allowed = useRequireAuth({ requireOnboarded: true })
+  const { tab: initialTab } = Route.useSearch()
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'upcoming')
   const [replayEvent, setReplayEvent] = useState<Event | null>(null)
-  const [activeTab, setActiveTab] = useState<'all' | 'upcoming' | 'replays' | 'coaching'>('all')
-
-  if (isGuest) {
-    return <ClubMemberLockedScreen featureName="les Événements et Replays" />
-  }
 
   const upcomingQuery = useQuery({
     queryKey: ['member-events-upcoming'],
     queryFn: fetchUpcomingEvents,
-    enabled: allowed,
+    enabled: !isGuest,
     staleTime: 60_000,
   })
-
   const pastQuery = useQuery({
     queryKey: ['member-events-past'],
     queryFn: fetchPastEvents,
-    enabled: allowed,
+    enabled: !isGuest,
+    staleTime: 5 * 60_000,
+  })
+  const previewQuery = useQuery({
+    queryKey: ['events-preview'],
+    queryFn: fetchPreview,
+    enabled: isGuest,
     staleTime: 5 * 60_000,
   })
 
-  if (!allowed) return null
+  const { upcoming, past, loading } = useMemo(() => {
+    if (isGuest) {
+      const all = previewQuery.data ?? []
+      const cutoff = Date.now() - CUTOFF_MS
+      return {
+        upcoming: all.filter((e) => new Date(e.starts_at).getTime() >= cutoff).reverse(),
+        past: all.filter((e) => new Date(e.starts_at).getTime() < cutoff),
+        loading: previewQuery.isLoading,
+      }
+    }
+    const withReplay = (e: Event): EventPreview => ({ ...e, has_replay: Boolean(e.replay_url) })
+    return {
+      upcoming: (upcomingQuery.data ?? []).map(withReplay),
+      past: (pastQuery.data ?? []).map(withReplay),
+      loading: upcomingQuery.isLoading || pastQuery.isLoading,
+    }
+  }, [isGuest, previewQuery.data, previewQuery.isLoading, upcomingQuery.data, upcomingQuery.isLoading, pastQuery.data, pastQuery.isLoading])
 
-  const upcoming = upcomingQuery.data ?? []
-  const past = pastQuery.data ?? []
+  const list = tab === 'upcoming' ? upcoming : tab === 'past' ? past : past.filter((e) => e.has_replay)
 
-  const showUpcoming = activeTab === 'all' || activeTab === 'upcoming'
-  const showReplays = activeTab === 'all' || activeTab === 'replays' || activeTab === 'coaching'
-
-  const filteredPast = past.filter((ev) => {
-    if (activeTab === 'coaching') return ev.type === 'coaching'
-    if (activeTab === 'replays') return ev.type === 'masterclass' || ev.replay_url
-    return true
-  })
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'upcoming', label: 'À venir' },
+    { id: 'past', label: 'Passés' },
+    { id: 'replays', label: 'Replays' },
+  ]
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
-      <motion.section
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)]/10 text-[var(--primary)]">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">
-            Événements & Replays
-          </h1>
-        </div>
-        <p className="mt-2 max-w-2xl text-base text-[var(--muted-foreground)] sm:text-lg">
-          Coaching live mensuel, masterclasses, Q&A et accès à tous les replays des sessions passées.
-        </p>
+    <Page>
+      <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Événements</h1>
+      <p className="mt-2 max-w-xl text-[var(--muted-foreground)]">
+        Lives, masterclasses et sessions de questions avec l'équipe du Club.
+      </p>
 
-        {/* Tab Filters */}
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-4">
+      <div role="tablist" aria-label="Événements" className="mt-6 inline-flex rounded-full border border-[var(--border)] bg-[var(--card)] p-1">
+        {tabs.map((t) => (
           <button
+            key={t.id}
             type="button"
-            onClick={() => setActiveTab('all')}
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
             className={cn(
-              'rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-              activeTab === 'all'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+              'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+              tab === t.id
+                ? 'bg-[var(--club-raised)] text-[var(--foreground)]'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
             )}
           >
-            Tous les événements
+            {t.label}
           </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('upcoming')}
-            className={cn(
-              'rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-              activeTab === 'upcoming'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
-            )}
-          >
-            📅 À venir ({upcoming.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('replays')}
-            className={cn(
-              'rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-              activeTab === 'replays'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
-            )}
-          >
-            🎥 Replays & Masterclasses
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('coaching')}
-            className={cn(
-              'rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-              activeTab === 'coaching'
-                ? 'bg-[var(--primary)] text-white shadow-sm'
-                : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
-            )}
-          >
-            🎙️ Coaching Live
-          </button>
-        </div>
-      </motion.section>
+        ))}
+      </div>
 
-      {/* Prochains événements */}
-      {showUpcoming && (
-        <section className="mt-8">
-          <h2 className="font-display text-lg font-semibold tracking-tight">
-            Événements à venir
-          </h2>
-          <div className="mt-4 space-y-4">
-            {upcomingQuery.isLoading ? (
-              <div className="flex items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] p-12">
-                <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
-              </div>
-            ) : upcoming.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-10 text-center">
-                <Calendar className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" />
-                <p className="mt-3 text-sm font-medium">
-                  Aucun événement à venir pour le moment
-                </p>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  Le prochain coaching live et la prochaine masterclass seront bientôt annoncés.
-                </p>
-              </div>
-            ) : (
-              upcoming.map((ev) => <EventCard key={ev.id} event={ev} />)
-            )}
-          </div>
-        </section>
-      )}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {loading &&
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
+          ))}
+        {!loading &&
+          list.map((ev) => (
+            <EventTile
+              key={ev.id}
+              event={ev}
+              locked={isGuest}
+              onWatch={() => setReplayEvent(ev as unknown as Event)}
+            />
+          ))}
+      </div>
 
-      {/* Passés / Masterclass Replay */}
-      {showReplays && (
-        <section className="mt-12">
-          <h2 className="font-display text-lg font-semibold tracking-tight">
-            Replays des Lives & Masterclasses
-          </h2>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-            Tu as manqué une session live ou un coaching ? Accède aux replays complets.
-          </p>
-
-          {pastQuery.isLoading ? (
-            <div className="mt-4 flex items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] p-12">
-              <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
-            </div>
-          ) : filteredPast.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-10 text-center">
-              <Video className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" />
-              <p className="mt-3 text-sm font-medium">
-                Aucun replay disponible dans cette catégorie pour l'instant
-              </p>
-              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                Les replays des sessions live et masterclasses coaching sont mis en ligne juste après chaque événement.
-              </p>
-            </div>
+      {!loading && list.length === 0 && (
+        <div className="mt-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
+          {tab === 'upcoming' ? (
+            <CalendarDays className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" />
           ) : (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {filteredPast.map((ev) => (
-                <PastEventCard
-                  key={ev.id}
-                  event={ev}
-                  onWatch={() => setReplayEvent(ev)}
-                />
-              ))}
-            </div>
+            <Video className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" />
           )}
-        </section>
+          <p className="mt-3 font-semibold">
+            {tab === 'upcoming' ? 'Aucun événement prévu pour le moment' : tab === 'past' ? 'Aucun événement passé' : 'Aucun replay pour le moment'}
+          </p>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+            {tab === 'upcoming' ? 'Les prochains lives seront annoncés ici.' : 'Les replays arrivent juste après chaque live.'}
+          </p>
+        </div>
       )}
 
-      {/* Modal lecteur de replay */}
       <AnimatePresence>
-        {replayEvent && (
-          <ReplayModal
-            event={replayEvent}
-            onClose={() => setReplayEvent(null)}
-          />
-        )}
+        {replayEvent && <ReplayModal event={replayEvent} onClose={() => setReplayEvent(null)} />}
       </AnimatePresence>
-    </div>
+    </Page>
   )
 }
 
-function PastEventCard({
-  event,
-  onWatch,
-}: {
-  event: Event
-  onWatch: () => void
-}) {
-  const hasReplay = !!event.replay_url
+function relativeDay(iso: string): string {
+  const d = new Date(iso)
+  const today = new Date()
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const diff = Math.round((startOf(d) - startOf(today)) / 86_400_000)
+  if (diff === 0) return "Aujourd'hui"
+  if (diff === 1) return 'Demain'
+  if (diff > 1 && diff < 7) return `Dans ${diff} jours`
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}
+
+function EventTile({ event, locked, onWatch }: { event: EventPreview; locked: boolean; onWatch: () => void }) {
+  const start = new Date(event.starts_at)
+  const isPast = start.getTime() < Date.now() - CUTOFF_MS
+  const live = !isPast && isLiveNow(event.starts_at, event.duration_minutes)
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm transition-shadow hover:shadow-md">
-      {/* Vignette */}
-      <button
-        type="button"
-        onClick={hasReplay ? onWatch : undefined}
-        disabled={!hasReplay}
-        className={cn(
-          'relative aspect-[16/9] w-full overflow-hidden bg-[var(--secondary)]',
-          hasReplay ? 'cursor-pointer' : 'cursor-default',
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0F1E4D] to-[#2563EB]">
+        {event.cover_image_url && (
+          <img src={event.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         )}
-        aria-label={hasReplay ? `Voir le replay : ${event.title}` : undefined}
-      >
-        {event.cover_image_url ? (
-          <img
-            src={event.cover_image_url}
-            alt=""
-            loading="lazy"
-            className={cn(
-              'h-full w-full object-cover transition-transform duration-500',
-              hasReplay && 'group-hover:scale-105',
-            )}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Mic2 className="h-8 w-8 text-[var(--muted-foreground)]" />
-          </div>
-        )}
-
-        {hasReplay && (
-          <>
-            <div className="absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/45" />
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-[var(--primary)] shadow-lg transition-transform duration-300 group-hover:scale-110">
-                <PlayCircle className="h-8 w-8" />
-              </span>
-            </span>
-            <span className="absolute left-3 top-3 rounded-full bg-[var(--primary)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
-              Replay
-            </span>
-          </>
-        )}
-      </button>
-
-      {/* Infos */}
+        <span
+          className={cn(
+            'absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur',
+            live ? 'bg-red-600 text-white' : 'bg-white/90 text-neutral-900',
+          )}
+        >
+          {live && <Radio className="h-3 w-3" />}
+          {live ? 'En direct' : isPast ? start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : relativeDay(event.starts_at)}
+        </span>
+      </div>
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest',
-              TYPE_TONES[event.type],
-            )}
-          >
-            {TYPE_LABELS[event.type]}
-          </span>
-        </div>
-        <h3 className="mt-2 font-display text-base font-semibold leading-snug tracking-tight">
-          {event.title}
-        </h3>
-        {event.speaker_name && (
-          <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-            Avec {event.speaker_name}
-          </p>
-        )}
-        <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-          {formatStartsAt(event.starts_at)}
+        <p className="text-xs font-medium text-[var(--muted-foreground)]">
+          En ligne · {TYPE_LABELS[event.type] ?? 'Événement'}
+        </p>
+        <h3 className="mt-1 line-clamp-2 font-display text-lg font-semibold leading-snug tracking-tight">{event.title}</h3>
+        <p className="mt-1 text-sm capitalize text-[var(--muted-foreground)]">
+          {start.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })},{' '}
+          {start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · {event.duration_minutes} min
         </p>
 
-        <div className="mt-3 flex-1" />
-
-        {hasReplay ? (
-          <Button
-            onClick={onWatch}
-            className="mt-2 w-full gap-2 bg-[var(--primary)] text-white hover:bg-[var(--primary)]/90"
-          >
-            <PlayCircle className="h-4 w-4" />
-            Voir le replay
-          </Button>
-        ) : (
-          <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
-            <Loader2 className="h-3 w-3" />
-            Replay bientôt disponible
-          </p>
-        )}
+        <div className="mt-auto pt-4">
+          {locked ? (
+            <Link
+              to="/abonnement"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold transition hover:bg-[var(--club-raised)]"
+            >
+              <Lock className="h-4 w-4" />
+              Réservé aux membres
+            </Link>
+          ) : isPast ? (
+            event.replay_url ? (
+              <button
+                type="button"
+                onClick={onWatch}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--club-accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+              >
+                <PlayCircle className="h-4 w-4" />
+                Voir le replay
+              </button>
+            ) : (
+              <p className="text-center text-sm text-[var(--muted-foreground)]">Replay bientôt disponible</p>
+            )
+          ) : live && event.meet_url ? (
+            <a
+              href={event.meet_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+            >
+              <Radio className="h-4 w-4" />
+              Rejoindre maintenant
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => downloadIcs(event as unknown as Event)}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold transition hover:bg-[var(--club-raised)]"
+            >
+              <CalendarPlus className="h-4 w-4" />
+              Ajouter à mon agenda
+            </button>
+          )}
+        </div>
       </div>
     </article>
   )
@@ -474,97 +390,3 @@ function ReplayModal({
   )
 }
 
-function EventCard({ event }: { event: Event }) {
-  const live = useMemo(
-    () => isLiveNow(event.starts_at, event.duration_minutes),
-    [event.starts_at, event.duration_minutes],
-  )
-
-  return (
-    <article className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm transition-shadow hover:shadow-md">
-      {event.cover_image_url && (
-        <img
-          src={event.cover_image_url}
-          alt=""
-          loading="lazy"
-          className="aspect-[16/7] w-full object-cover"
-        />
-      )}
-      <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'rounded-full px-2.5 py-0.5 text-xs font-medium',
-              TYPE_TONES[event.type],
-            )}
-          >
-            {TYPE_LABELS[event.type]}
-          </span>
-          {live && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-red-600">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-              En live
-            </span>
-          )}
-        </div>
-        <h3 className="mt-3 font-display text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
-          {event.title}
-        </h3>
-        <p className="mt-2 text-sm text-[var(--primary)] sm:text-base">
-          📅 {formatStartsAt(event.starts_at)} · {event.duration_minutes} min
-        </p>
-        {event.speaker_name && (
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-            <Mic2 className="mr-1 inline h-3.5 w-3.5" />
-            {event.speaker_name}
-            {event.speaker_bio && ` — ${event.speaker_bio}`}
-          </p>
-        )}
-        {event.description && (
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-[var(--muted-foreground)]">
-            {event.description}
-          </p>
-        )}
-        <div className="mt-5 flex flex-wrap gap-2">
-          {live && event.meet_url ? (
-            <Button asChild>
-              <a
-                href={event.meet_url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Video className="h-4 w-4" />
-                Rejoindre maintenant
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </Button>
-          ) : event.meet_url ? (
-            <Button asChild variant="outline">
-              <a
-                href={event.meet_url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Video className="h-4 w-4" />
-                Voir le lien Google Meet
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </Button>
-          ) : (
-            <Button variant="outline" disabled>
-              <Sparkles className="h-4 w-4" />
-              Lien à venir
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            onClick={() => downloadIcs(event)}
-          >
-            <CalendarPlus className="h-4 w-4" />
-            Ajouter à mon agenda
-          </Button>
-        </div>
-      </div>
-    </article>
-  )
-}
