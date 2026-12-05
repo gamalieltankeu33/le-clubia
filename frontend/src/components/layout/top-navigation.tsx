@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, ChevronDown, CreditCard, LogOut, Menu, Monitor, Moon, Settings, Shield, Sparkles, Sun, User, X } from 'lucide-react'
 import { NotificationBell } from '@/components/notifications/notification-bell'
@@ -86,6 +86,19 @@ function TopBar({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const isFree = useIsFreeAccount()
   const signOut = useAuthStore((s) => s.signOut)
 
+  // Sur l'accueil d'un compte gratuit, la barre est transparente tant
+  // qu'on est en haut de la page : le dégradé passe dessous.
+  const overHero = isFree && pathname === '/app/dashboard'
+  const [atTop, setAtTop] = useState(true)
+  useEffect(() => {
+    if (!overHero) return
+    const onScroll = () => setAtTop(window.scrollY < 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [overHero])
+  const clear = overHero && atTop
+
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || 'Mon compte'
   const status = isAdmin ? 'Admin' : isFree ? 'Gratuit' : 'Membre'
 
@@ -95,7 +108,12 @@ function TopBar({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   }
 
   return (
-    <header className="border-b border-[var(--ga5)] bg-[var(--g1)]">
+    <header
+      className={cn(
+        'border-b transition-colors duration-300',
+        clear ? 'border-transparent bg-transparent' : 'border-[var(--ga5)] bg-[var(--g1)]',
+      )}
+    >
       <div className="flex h-16 items-center gap-3 px-4 lg:h-[74px] lg:px-6">
         <button
           type="button"
@@ -109,7 +127,12 @@ function TopBar({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
           <BrandLogo size="sm" display="mark" asLink={false} />
           <span className="whitespace-nowrap text-[18px] font-bold leading-none tracking-[-0.02em] text-[var(--g12)]">le club ia</span>
         </Link>
-        <h1 className="hidden min-w-0 flex-1 truncate text-[24px] font-semibold leading-[1.1] tracking-[-0.48px] text-[var(--g12)] sm:block">
+        <h1
+          className={cn(
+            'hidden min-w-0 flex-1 truncate text-[24px] font-semibold leading-[1.1] tracking-[-0.48px] text-[var(--g12)] sm:block',
+            clear && 'sm:invisible',
+          )}
+        >
           {pageTitle(pathname)}
         </h1>
 

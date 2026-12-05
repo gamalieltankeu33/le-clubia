@@ -9,11 +9,17 @@ import { NotificationPanel } from '@/components/notifications/notification-panel
 import { PageErrorBoundary } from '@/components/shared/page-error-boundary'
 import { useNotifications } from '@/lib/use-notifications'
 import { useClubTheme } from '@/lib/club-theme'
+import { useIsFreeAccount } from '@/components/shared/premium-lock'
+import { cn } from '@/lib/utils'
 
 /** Coque de l'espace membre : barre latérale, barre du haut, contenu. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { pathname } = useLocation()
+
+  const isFree = useIsFreeAccount()
+  // L'accueil d'un compte gratuit a un dégradé qui prend toute la largeur.
+  const fullBleed = isFree && pathname === '/app/dashboard'
 
   useClubTheme()
   // Init globale des notifications (fetch + realtime).
@@ -45,7 +51,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavigation onOpenMobileMenu={() => setMobileOpen(true)} />
         <main
-          className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 pb-[88px] lg:pb-0"
+          className={cn(
+            'mx-auto w-full min-w-0 flex-1 pb-[88px] lg:pb-0',
+            !fullBleed && 'max-w-[1320px]',
+          )}
           style={{ scrollPaddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}
         >
           <PageErrorBoundary>{children}</PageErrorBoundary>

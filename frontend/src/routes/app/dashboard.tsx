@@ -37,17 +37,16 @@ function JoinHome() {
 
   return (
     <div>
-      {/* Bandeau d'accueil pleine largeur */}
-      <section className="relative overflow-hidden bg-[#1D4ED8]">
+      {/* Accueil : dégradé qui part du haut (sous la barre transparente)
+          et se fond dans le fond de la page, comme l'exemple. */}
+      <div className="relative isolate">
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#3B82F6_0%,#1D4ED8_55%,#172554_100%)]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]"
-        />
-        <div className="relative mx-auto flex w-full max-w-[1080px] flex-col items-center px-4 pb-16 pt-10 text-center md:pb-20 md:pt-16">
+          className="pointer-events-none absolute inset-x-0 bottom-0 top-[-64px] -z-10 overflow-hidden bg-[linear-gradient(to_bottom,#1D6BF3_0%,#3B82F6_25%,#5B97F7_45%,#7DAEF9_60%,transparent_100%)] lg:top-[-74px]"
+        >
+          <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1.2px)] [background-size:16px_16px] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_80%)]" />
+        </div>
+        <section className="mx-auto flex w-full max-w-[1080px] flex-col items-center px-4 pb-16 pt-10 text-center md:pb-20 md:pt-16 lg:px-6">
           <h1 className="max-w-[980px] text-balance text-[clamp(34px,7.4vw,52px)] font-medium leading-[0.95] tracking-[-0.03em] text-white lg:text-[64px]">
             Le Club IA
           </h1>
@@ -57,14 +56,11 @@ function JoinHome() {
           <div className="mt-10 w-full max-w-[860px]">
             <IntroVideo />
           </div>
-          <Link
-            to="/abonnement"
-            className="mt-10 inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#fff] px-5 text-[18px] font-medium tracking-[-0.012em] text-[#0F1E4D] transition hover:bg-white/90"
-          >
+          <Link to="/abonnement" className={cn(primaryButtonLarge, 'mt-10')}>
             Rejoindre Le Club
           </Link>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Manifeste, entre deux filets */}
       <section className="mx-auto w-full max-w-[1080px] border-[var(--ga4)] px-[18px] pb-16 pt-16 min-[761px]:border-x min-[761px]:px-[80px] min-[761px]:py-[clamp(120px,18vh,200px)]">
