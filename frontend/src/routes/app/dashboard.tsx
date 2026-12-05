@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Award, CalendarDays, Hammer, Lock, Play, PlayCircle, Plus, Radio } from 'lucide-react'
+import { ArrowRight, Award, CalendarDays, Hammer, Lock, Pencil, Play, PlayCircle, Plus, Radio } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth-store'
 import { useIsFreeAccount } from '@/components/shared/premium-lock'
@@ -133,7 +133,7 @@ function JoinHome() {
       </section>
 
       {/* Certificat */}
-      <CertificatePreview defaultName={useDisplayName()} />
+      <CertificatePreview defaultName={useDisplayName()} programTitle={shortestTitle(programs.map((p) => p.title)) ?? 'Sprint Business IA'} />
 
       {/* FAQ */}
       <FaqSection />
@@ -157,6 +157,11 @@ function JoinHome() {
       </section>
     </div>
   )
+}
+
+/** Le titre de programme le plus court, pour l'aperçu du certificat. */
+function shortestTitle(titles: string[]): string | undefined {
+  return [...titles].sort((a, b) => a.length - b.length)[0]
 }
 
 function useDisplayName() {
@@ -233,48 +238,111 @@ function ValueCard({ icon: Icon, title, text }: { icon: typeof Hammer; title: st
   )
 }
 
-function CertificatePreview({ defaultName }: { defaultName: string }) {
+const CERT_SKILLS = [
+  "Les bases de l'IA générative",
+  'Visuels et vidéos avec l’IA',
+  'Automatiser son travail',
+  'Lancer un projet concret',
+]
+
+/** Aperçu du certificat, sur le modèle de l'exemple : cadre coloré à
+ *  rayures, carte blanche, nom en très grand, compétences, signature du
+ *  fondateur, date, écusson et filigrane. */
+function CertificatePreview({ defaultName, programTitle }: { defaultName: string; programTitle: string }) {
   const [name, setName] = useState(defaultName)
-  const shown = name.trim() || 'Ton nom ici'
-  const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  const shown = name.trim() || 'Ton nom'
+  const today = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
   return (
     <section className="mx-auto w-full max-w-[1080px] pb-[60px] min-[761px]:pb-[100px] min-[761px]:pt-[80px]">
       <h2 className={cn(sectionTitleLarge, 'mx-auto max-w-[900px] px-[18px] pb-[42px] text-center min-[761px]:px-[40px] min-[761px]:pb-[70px]')}>
         Termine un programme, reçois ton certificat.
       </h2>
-      <div className="mx-auto max-w-[760px] px-4">
-        <div className="relative aspect-[1.414] w-full overflow-hidden rounded-[12px] bg-[#FBFAF7] p-6 text-[#121212] shadow-[0_24px_80px_-32px_rgba(0,0,0,0.5)] sm:p-10">
-          <div className="absolute inset-3 rounded-[8px] border border-[#121212]/15" aria-hidden />
-          <div className="relative flex h-full flex-col">
-            <div className="flex items-center justify-between">
-              <span className="text-[clamp(15px,2.6vw,21px)] font-bold leading-none tracking-[-0.02em]">le club ia</span>
-              <Award className="h-6 w-6 text-[#121212]/70 sm:h-8 sm:w-8" />
-            </div>
-            <div className="my-auto">
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#121212]/50 sm:text-xs">Certificat de réussite</p>
-              <p className="mt-3 break-words text-[clamp(26px,5vw,48px)] font-semibold leading-[1.05] tracking-[-0.03em]">{shown}</p>
-              <p className="mt-3 max-w-sm text-[11px] leading-relaxed text-[#121212]/60 sm:text-sm">
-                a terminé un programme du Club IA et réalisé un projet concret avec l'IA.
+
+      <div className="mx-auto max-w-[720px] px-4">
+        <div className="@container">
+          {/* Cadre à rayures */}
+          <div
+            className="relative overflow-hidden rounded-[3cqw] bg-[#005BFF] p-[3.4cqw] shadow-[0_30px_80px_-30px_rgba(0,91,255,0.55)]"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(135deg, transparent 0 7%, rgba(0,0,0,0.30) 7% 14%, transparent 14% 21%, rgba(255,255,255,0.14) 21% 24%)',
+            }}
+          >
+            {/* Carte blanche */}
+            <div className="relative overflow-hidden rounded-[0.6cqw] bg-[#fff] px-[4.6cqw] pb-[3.4cqw] pt-[4cqw] text-[#121212]">
+              {/* Filigrane */}
+              <p
+                aria-hidden
+                className="pointer-events-none absolute -bottom-[2.2cqw] left-1/2 -translate-x-1/2 whitespace-nowrap text-[14cqw] font-black leading-none tracking-[-0.04em] text-[#121212]/[0.05]"
+              >
+                LE CLUB IA
               </p>
-            </div>
-            <div className="flex items-end justify-between text-[10px] text-[#121212]/50 sm:text-xs">
-              <span>{today}</span>
-              <span className="font-medium text-[#121212]">leclub-ia.com</span>
+              {/* Arc décoratif */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -bottom-[6.5cqw] -left-[6.5cqw] h-[11cqw] w-[11cqw] rounded-full border-[1.3cqw] border-[#D4F048]"
+              />
+
+              <div className="relative">
+                <img src="/brand/wordmark.png" alt="Leclub.ia" className="h-[3.2cqw] min-h-[12px] w-auto" />
+
+                <p className="mt-[3.4cqw] max-w-[70%] break-words text-[clamp(26px,9.4cqw,68px)] font-bold leading-[0.92] tracking-[-0.045em]">
+                  {shown}
+                </p>
+
+                <p className="mt-[2.4cqw] text-[clamp(10px,1.9cqw,14px)] text-[#121212]/70">
+                  a terminé le programme et l'évaluation de
+                </p>
+                <p className="mt-[0.6cqw] text-[clamp(12px,2.5cqw,18px)] font-bold tracking-[-0.01em]">{programTitle}</p>
+
+                <ul className="mt-[2cqw] grid max-w-[78%] grid-cols-2 gap-x-[3cqw] gap-y-[0.8cqw] text-[clamp(9px,1.7cqw,13px)] text-[#121212]/75">
+                  {CERT_SKILLS.map((skill) => (
+                    <li key={skill} className="flex items-center gap-[1cqw]">
+                      <span className="h-[0.7cqw] min-h-[3px] w-[0.7cqw] min-w-[3px] shrink-0 rounded-full bg-[#005BFF]" />
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-[4cqw] flex items-end gap-[5cqw]">
+                  <div className="w-[26cqw]">
+                    <img src="/founders/signature.png" alt="" className="h-[6cqw] w-auto" />
+                    <div className="mt-[0.6cqw] border-t border-[#121212]/25 pt-[0.8cqw]">
+                      <p className="text-[clamp(9px,1.7cqw,13px)] font-semibold">Gamaliel Tankeu</p>
+                      <p className="text-[clamp(8px,1.4cqw,11px)] text-[#121212]/55">Fondateur, Le Club IA</p>
+                    </div>
+                  </div>
+                  <div className="min-w-[16cqw]">
+                    <p className="whitespace-nowrap text-[clamp(10px,1.9cqw,14px)] font-semibold tabular-nums">{today}</p>
+                    <div className="mt-[0.6cqw] border-t border-[#121212]/25 pt-[0.8cqw]">
+                      <p className="text-[clamp(8px,1.4cqw,11px)] text-[#121212]/55">Délivré le</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Logo du Club, sans habillage */}
+              <img
+                src="/brand/mark.png"
+                alt="Le Club IA"
+                className="absolute bottom-[8cqw] right-[5.5cqw] h-[15cqw] w-[15cqw]"
+              />
             </div>
           </div>
         </div>
-        <label htmlFor="cert-name" className="mt-8 block text-center text-[14px] font-medium text-[var(--g11)]">
-          Écris ton nom pour voir ton certificat
+
+        <label className="relative mx-auto mt-6 block w-full max-w-[256px]">
+          <span className="sr-only">Écris ton nom pour voir ton certificat</span>
+          <Pencil className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--g9)]" />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={32}
+            placeholder="Écris ton nom"
+            className="h-10 w-full rounded-[10px] border border-[var(--ga5)] bg-[var(--g2)] pl-9 pr-3 text-[14px] text-[var(--g12)] outline-none transition placeholder:text-[var(--g9)] focus:border-[var(--ga6)]"
+          />
         </label>
-        <input
-          id="cert-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={40}
-          placeholder="Ton nom"
-          className="mx-auto mt-3 block h-11 w-full max-w-sm rounded-[10px] border border-[var(--ga5)] bg-[var(--g3)] px-4 text-center text-[16px] text-[var(--g12)] outline-none transition placeholder:text-[var(--g9)] focus:border-[var(--ga6)]"
-        />
       </div>
     </section>
   )
