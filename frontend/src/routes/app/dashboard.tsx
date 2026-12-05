@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Award, CalendarDays, ChevronDown, Hammer, Play, PlayCircle, Radio } from 'lucide-react'
+import { ArrowRight, Award, CalendarDays, Hammer, Lock, Play, PlayCircle, Plus, Radio } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/stores/auth-store'
 import { useIsFreeAccount } from '@/components/shared/premium-lock'
 import { useCatalog } from '@/lib/catalog'
 import { ProgramCard, ProgramCardSkeleton, useProgramLocked } from '@/components/club/program-card'
-import { Page, SectionTitle, primaryButton, secondaryButton } from '@/components/club/page'
+import { CoverImage } from '@/components/formations/cover-image'
+import { Page, SectionTitle, primaryButton, primaryButtonLarge, secondaryButton, sectionTitleLarge } from '@/components/club/page'
 import { FAQ, TRUST_LOGOS } from '@/data/landing'
 import { cn } from '@/lib/utils'
 import type { Database } from '@/lib/database.types'
@@ -29,93 +30,109 @@ function HomePage() {
    ====================================================================== */
 
 function JoinHome() {
-  const firstName = useAuthStore((s) => s.profile?.first_name)?.trim() || ''
   const catalog = useCatalog()
   const programs = catalog.data ?? []
   const lessons = programs.reduce((n, p) => n + (p.chapter_count || 0), 0)
   const isLocked = useProgramLocked()
 
   return (
-    <Page className="space-y-16 sm:space-y-20">
-      {/* Hero */}
-      <section className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
-        <div>
-          <p className="text-sm font-semibold text-[var(--club-accent)]">
-            {firstName ? `Bienvenue ${firstName} 👋` : 'Bienvenue 👋'}
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-            Apprends l'IA en construisant de vrais projets.
+    <div>
+      {/* Bandeau d'accueil pleine largeur */}
+      <section className="relative overflow-hidden bg-[#1D4ED8]">
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#3B82F6_0%,#1D4ED8_55%,#172554_100%)]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]"
+        />
+        <div className="relative mx-auto flex w-full max-w-[1080px] flex-col items-center px-4 pb-16 pt-10 text-center md:pb-20 md:pt-16">
+          <h1 className="max-w-[980px] text-balance text-[clamp(34px,7.4vw,52px)] font-medium leading-[0.95] tracking-[-0.03em] text-white lg:text-[64px]">
+            Le Club IA
           </h1>
-          <p className="mt-4 max-w-xl text-base text-[var(--muted-foreground)] sm:text-lg">
-            Des programmes guidés, des lives chaque semaine et un certificat à la fin. Tout en
-            français, pensé pour l'Afrique francophone.
+          <p className="mt-4 max-w-[602px] text-pretty text-[16px] font-medium leading-6 tracking-[-0.01em] text-white/85 md:text-[17px]">
+            Apprends l'IA et construis de vrais projets, avec une équipe qui t'accompagne chaque semaine.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/abonnement" className={primaryButton}>
-              Rejoindre Le Club
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link to="/app/formations" className={secondaryButton}>
-              Voir les programmes
-            </Link>
+          <div className="mt-10 w-full max-w-[860px]">
+            <IntroVideo />
           </div>
+          <Link
+            to="/abonnement"
+            className="mt-10 inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#fff] px-5 text-[18px] font-medium tracking-[-0.012em] text-[#0F1E4D] transition hover:bg-white/90"
+          >
+            Rejoindre Le Club
+          </Link>
         </div>
-        <IntroVideo />
       </section>
 
-      {/* Outils */}
-      <section aria-label="Les outils que tu vas maîtriser">
-        <p className="text-center text-sm font-medium text-[var(--muted-foreground)]">
-          Les outils que tu vas maîtriser
+      {/* Manifeste, entre deux filets */}
+      <section className="mx-auto w-full max-w-[1080px] border-[var(--ga4)] px-[18px] pb-16 pt-16 min-[761px]:border-x min-[761px]:px-[80px] min-[761px]:py-[clamp(120px,18vh,200px)]">
+        <p className="text-balance text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--g12)] min-[761px]:text-[clamp(32px,3.2vw,44px)]">
+          L'IA est la compétence qui fait la différence aujourd'hui.{' '}
+          <span className="text-[var(--g9)]">
+            Ceux qui avancent le plus vite ne sont pas des développeurs : ce sont des gens qui ont appris à s'en servir,
+            un projet après l'autre.
+          </span>{' '}
+          Le Club t'apprend exactement ça, en français, à ton rythme.
         </p>
-        <LogoMarquee />
-      </section>
-
-      {/* Ce que tu fais dans le Club */}
-      <section className="grid gap-4 md:grid-cols-3">
-        <ValueCard
-          icon={Hammer}
-          title="Tu apprends en faisant"
-          text="Chaque leçon se termine par quelque chose de concret : une vidéo, un site, une automatisation, un agent."
-        />
-        <ValueCard
-          icon={Radio}
-          title="Des lives chaque semaine"
-          text="Pose tes questions en direct, regarde les replays quand tu veux, avance avec les autres membres."
-        />
-        <ValueCard
-          icon={Award}
-          title="Un certificat à la fin"
-          text="Termine un programme et reçois ton certificat Le Club IA à ton nom, à partager sur LinkedIn."
-        />
+        <div className="mt-12">
+          <p className="text-[13px] font-medium text-[var(--g11)]">Les outils que tu vas maîtriser</p>
+          <LogoMarquee />
+        </div>
       </section>
 
       {/* Programmes */}
-      <section>
-        <SectionTitle
-          title={
-            catalog.isLoading ? (
-              'Les programmes'
-            ) : (
-              <>
-                {programs.length} programmes <span className="text-[var(--muted-foreground)]">+ {lessons} leçons</span>
-              </>
-            )
-          }
-          subtitle="Tout est débloqué dès que tu rejoins Le Club."
-          action={
-            <Link
-              to="/app/formations"
-              className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-[var(--club-accent)] sm:inline-flex"
-            >
-              Tout voir <ArrowRight className="h-4 w-4" />
-            </Link>
-          }
-        />
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="mx-auto w-full max-w-[1080px] px-4 pb-[60px] min-[761px]:pb-[100px] lg:px-0">
+        <h2 className={sectionTitleLarge}>
+          {catalog.isLoading ? 'Les programmes.' : `${programs.length} programmes + ${lessons} leçons.`}
+        </h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {catalog.isLoading
-            ? Array.from({ length: 6 }).map((_, i) => <ProgramCardSkeleton key={i} />)
-            : programs.slice(0, 6).map((p) => <ProgramCard key={p.id} program={p} locked={isLocked(p)} />)}
+            ? Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="aspect-video animate-pulse rounded-[10px] bg-[var(--g3)]" />
+              ))
+            : programs.slice(0, 9).map((p) => (
+                <Link
+                  key={p.id}
+                  to="/app/formations/$slug"
+                  params={{ slug: p.slug }}
+                  className="group relative block overflow-hidden rounded-[10px] border border-[var(--ga4)]"
+                >
+                  <CoverImage src={p.cover_image_url} alt={p.title} className="transition-transform duration-300 group-hover:scale-[1.02]" />
+                  {isLocked(p) && (
+                    <span className="absolute left-3 top-3 flex items-center rounded-[4px] border border-white/10 bg-[#171717] p-2 text-white">
+                      <Lock className="h-4 w-4" aria-label="Réservé aux membres" />
+                    </span>
+                  )}
+                </Link>
+              ))}
+        </div>
+        <div className="mt-8 flex justify-center">
+          <Link to="/app/formations" className={secondaryButton}>
+            Voir tous les programmes <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Ce que tu fais dans le Club */}
+      <section className="mx-auto w-full max-w-[1080px] px-4 pb-[60px] min-[761px]:pb-[100px] lg:px-0">
+        <div className="grid gap-px overflow-hidden rounded-[12px] border border-[var(--ga5)] bg-[var(--ga5)] md:grid-cols-3">
+          <ValueCard
+            icon={Hammer}
+            title="Tu apprends en faisant"
+            text="Chaque leçon se termine par quelque chose de concret : une vidéo, un site, une automatisation, un agent."
+          />
+          <ValueCard
+            icon={Radio}
+            title="Des lives chaque semaine"
+            text="Pose tes questions en direct, regarde les replays quand tu veux, avance avec les autres membres."
+          />
+          <ValueCard
+            icon={Award}
+            title="Un certificat à la fin"
+            text="Termine un programme et reçois ton certificat Le Club IA à ton nom, à partager sur LinkedIn."
+          />
         </div>
       </section>
 
@@ -126,17 +143,23 @@ function JoinHome() {
       <FaqSection />
 
       {/* Appel final */}
-      <section className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] px-6 py-12 text-center sm:px-12">
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Commence à construire aujourd'hui.</h2>
-        <p className="mx-auto mt-3 max-w-lg text-[var(--muted-foreground)]">
-          Tous les programmes, les lives, les replays et ton certificat. Paiement par Mobile Money ou carte.
-        </p>
-        <Link to="/abonnement" className={cn(primaryButton, 'mt-7')}>
-          Rejoindre Le Club
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+      <section className="bg-[#F5F3EE] dark:bg-[var(--g2)]">
+        <div className="mx-auto grid w-full max-w-[1080px] items-center gap-8 px-4 py-16 md:grid-cols-[1.2fr_1fr] md:py-24 lg:px-0">
+          <h2 className={cn(sectionTitleLarge, 'max-w-[20ch]')}>
+            Apprends et construis.{' '}
+            <span className="text-[var(--g9)]">Ton premier projet IA en 30 jours.</span>
+          </h2>
+          <div>
+            <p className="text-[16px] leading-[1.5] text-[var(--g11)]">
+              Tous les programmes, les lives, les replays et ton certificat. Paiement par Mobile Money ou carte.
+            </p>
+            <Link to="/abonnement" className={cn(primaryButtonLarge, 'mt-6')}>
+              Rejoindre Le Club
+            </Link>
+          </div>
+        </div>
       </section>
-    </Page>
+    </div>
   )
 }
 
@@ -148,7 +171,7 @@ function useDisplayName() {
 function IntroVideo() {
   const [playing, setPlaying] = useState(false)
   return (
-    <div className="relative aspect-video overflow-hidden rounded-3xl border border-[var(--border)] bg-black shadow-2xl shadow-black/20">
+    <div className="relative aspect-video overflow-hidden rounded-[16px] bg-black shadow-[0_24px_80px_-24px_rgba(0,0,0,0.6)]">
       {playing ? (
         <iframe
           className="absolute inset-0 h-full w-full"
@@ -167,14 +190,14 @@ function IntroVideo() {
           <img
             src={`https://i.ytimg.com/vi/${INTRO_VIDEO_ID}/hqdefault.jpg`}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-80 transition group-hover:opacity-90"
+            className="absolute inset-0 h-full w-full object-cover"
           />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-          <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-xl transition group-hover:scale-105">
-            <Play className="ml-1 h-7 w-7 fill-current" />
-          </span>
-          <span className="absolute bottom-4 left-4 text-left text-sm font-semibold text-white">
-            Découvre Le Club IA en vidéo
+          <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <Play className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 fill-white text-white drop-shadow-lg transition group-hover:scale-110" />
+          <span className="absolute bottom-5 left-5 text-left text-white sm:bottom-7 sm:left-7">
+            <span className="block text-[22px] font-medium leading-tight tracking-[-0.02em] sm:text-[32px]">
+              Le Club IA en vidéo
+            </span>
           </span>
         </button>
       )}
@@ -185,15 +208,17 @@ function IntroVideo() {
 function LogoMarquee() {
   const logos = [...TRUST_LOGOS, ...TRUST_LOGOS]
   return (
-    <div className="relative mt-5 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-      <div className="flex w-max animate-[club-marquee_40s_linear_infinite] gap-3 motion-reduce:animate-none">
+    <div className="relative mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+      <div className="flex w-max animate-[club-marquee_40s_linear_infinite] gap-2 motion-reduce:animate-none">
         {logos.map((l, i) => (
           <span
             key={`${l.name}-${i}`}
-            className="flex h-12 items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 text-sm font-semibold text-neutral-800"
+            className="flex h-10 items-center gap-2 rounded-[10px] border border-[var(--ga5)] bg-[var(--g2)] px-3 text-[14px] font-medium text-[var(--g12)]"
             aria-hidden={i >= TRUST_LOGOS.length}
           >
-            <img src={l.src} alt="" className="h-5 w-5 object-contain" loading="lazy" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[#fff] p-0.5">
+              <img src={l.src} alt="" className="h-full w-full object-contain" loading="lazy" />
+            </span>
             {l.name}
           </span>
         ))}
@@ -204,12 +229,10 @@ function LogoMarquee() {
 
 function ValueCard({ icon: Icon, title, text }: { icon: typeof Hammer; title: string; text: string }) {
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--club-accent-soft)] text-[var(--club-accent)]">
-        <Icon className="h-5 w-5" />
-      </span>
-      <h3 className="mt-4 font-display text-lg font-semibold tracking-tight">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted-foreground)]">{text}</p>
+    <div className="bg-[var(--g2)] p-6">
+      <Icon className="h-5 w-5 text-[var(--g12)]" />
+      <h3 className="mt-6 text-[18px] font-semibold leading-[1.3] tracking-[-0.012em] text-[var(--g12)]">{title}</h3>
+      <p className="mt-2 text-[14px] leading-[1.6] text-[var(--g11)]">{text}</p>
     </div>
   )
 }
@@ -220,48 +243,42 @@ function CertificatePreview({ defaultName }: { defaultName: string }) {
   const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
-    <section className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-      <div>
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Termine un programme, reçois ton certificat.
-        </h2>
-        <p className="mt-3 text-[var(--muted-foreground)]">
-          Chaque programme terminé te donne un certificat Le Club IA à ton nom. Écris ton nom pour voir le tien.
-        </p>
-        <label htmlFor="cert-name" className="mt-6 block text-sm font-semibold">
-          Ton nom
+    <section className="mx-auto w-full max-w-[1080px] pb-[60px] min-[761px]:pb-[100px] min-[761px]:pt-[80px]">
+      <h2 className={cn(sectionTitleLarge, 'mx-auto max-w-[900px] px-[18px] pb-[42px] text-center min-[761px]:px-[40px] min-[761px]:pb-[70px]')}>
+        Termine un programme, reçois ton certificat.
+      </h2>
+      <div className="mx-auto max-w-[760px] px-4">
+        <div className="relative aspect-[1.414] w-full overflow-hidden rounded-[12px] bg-[#FBFAF7] p-6 text-[#121212] shadow-[0_24px_80px_-32px_rgba(0,0,0,0.5)] sm:p-10">
+          <div className="absolute inset-3 rounded-[8px] border border-[#121212]/15" aria-hidden />
+          <div className="relative flex h-full flex-col">
+            <div className="flex items-center justify-between">
+              <span className="text-[clamp(15px,2.6vw,21px)] font-bold leading-none tracking-[-0.02em]">le club ia</span>
+              <Award className="h-6 w-6 text-[#121212]/70 sm:h-8 sm:w-8" />
+            </div>
+            <div className="my-auto">
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#121212]/50 sm:text-xs">Certificat de réussite</p>
+              <p className="mt-3 break-words text-[clamp(26px,5vw,48px)] font-semibold leading-[1.05] tracking-[-0.03em]">{shown}</p>
+              <p className="mt-3 max-w-sm text-[11px] leading-relaxed text-[#121212]/60 sm:text-sm">
+                a terminé un programme du Club IA et réalisé un projet concret avec l'IA.
+              </p>
+            </div>
+            <div className="flex items-end justify-between text-[10px] text-[#121212]/50 sm:text-xs">
+              <span>{today}</span>
+              <span className="font-medium text-[#121212]">leclub-ia.com</span>
+            </div>
+          </div>
+        </div>
+        <label htmlFor="cert-name" className="mt-8 block text-center text-[14px] font-medium text-[var(--g11)]">
+          Écris ton nom pour voir ton certificat
         </label>
         <input
           id="cert-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
-          placeholder="Écris ton nom"
-          className="mt-2 h-12 w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 text-base outline-none transition focus:border-[var(--club-accent)]"
+          placeholder="Ton nom"
+          className="mx-auto mt-3 block h-11 w-full max-w-sm rounded-[10px] border border-[var(--ga5)] bg-[var(--g3)] px-4 text-center text-[16px] text-[var(--g12)] outline-none transition placeholder:text-[var(--g9)] focus:border-[var(--ga6)]"
         />
-      </div>
-      <div className="relative aspect-[1.414] w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#FBFAF7] p-6 text-neutral-900 shadow-2xl shadow-black/20 sm:p-10">
-        <div className="absolute inset-3 rounded-xl border border-[#0F1E4D]/20" aria-hidden />
-        <div className="relative flex h-full flex-col">
-          <div className="flex items-center justify-between">
-            <span className="font-display text-sm font-bold tracking-tight text-[#0F1E4D] sm:text-base">Le Club IA</span>
-            <Award className="h-6 w-6 text-[#D4AF37] sm:h-8 sm:w-8" />
-          </div>
-          <div className="my-auto text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-500 sm:text-xs">
-              Certificat de réussite
-            </p>
-            <p className="mt-2 text-[11px] text-neutral-500 sm:text-sm">décerné à</p>
-            <p className="mt-1 break-words font-serif text-2xl italic leading-tight text-[#0F1E4D] sm:text-4xl">{shown}</p>
-            <p className="mx-auto mt-3 max-w-xs text-[10px] text-neutral-600 sm:text-xs">
-              pour avoir terminé un programme du Club IA et réalisé un projet concret avec l'IA.
-            </p>
-          </div>
-          <div className="flex items-end justify-between text-[10px] text-neutral-500 sm:text-xs">
-            <span>{today}</span>
-            <span className="font-semibold text-[#0F1E4D]">leclub-ia.com</span>
-          </div>
-        </div>
       </div>
     </section>
   )
@@ -273,23 +290,25 @@ function FaqSection() {
   const [open, setOpen] = useState<number | null>(0)
   if (!items.length) return null
   return (
-    <section className="mx-auto max-w-3xl">
-      <h2 className="text-center font-display text-3xl font-bold tracking-tight sm:text-4xl">Avant de te lancer</h2>
-      <div className="mt-8 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+    <section className="mx-auto w-full max-w-[1080px] pb-[60px] min-[761px]:pb-[100px] min-[761px]:pt-[80px]">
+      <h2 className={cn(sectionTitleLarge, 'px-[18px] pb-[42px] text-center min-[761px]:px-[40px] min-[761px]:pb-[70px]')}>
+        Avant de te lancer…
+      </h2>
+      <div className="mx-auto max-w-[760px] border-t border-[var(--ga5)] px-4 min-[761px]:px-0">
         {items.map((f, i) => {
           const isOpen = open === i
           return (
-            <div key={f.q}>
+            <div key={f.q} className="border-b border-[var(--ga5)]">
               <button
                 type="button"
                 onClick={() => setOpen(isOpen ? null : i)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold"
+                className="flex w-full items-center justify-between gap-4 py-5 text-left text-[17px] font-medium tracking-[-0.01em] text-[var(--g12)] sm:text-[18px]"
               >
                 {f.q}
-                <ChevronDown className={cn('h-5 w-5 shrink-0 transition-transform', isOpen && 'rotate-180')} />
+                <Plus className={cn('h-5 w-5 shrink-0 text-[var(--g11)] transition-transform', isOpen && 'rotate-45')} />
               </button>
-              {isOpen && <p className="px-5 pb-5 text-sm leading-relaxed text-[var(--muted-foreground)]">{f.a}</p>}
+              {isOpen && <p className="pb-6 pr-8 text-[15px] leading-[1.6] text-[var(--g11)]">{f.a}</p>}
             </div>
           )
         })}
@@ -337,33 +356,33 @@ function MemberHome() {
   })
 
   return (
-    <Page className="space-y-12">
+    <Page className="space-y-14">
       <section>
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-[var(--g12)] sm:text-[56px]">
           {firstName ? `Bon retour, ${firstName}` : 'Bon retour'}
         </h1>
-        <p className="mt-1 text-[var(--muted-foreground)]">On reprend là où tu t'es arrêté.</p>
+        <p className="mt-2 text-[15px] leading-[1.45] text-[var(--g11)] sm:text-[16px]">On reprend là où tu t'es arrêté.</p>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="mt-8 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
           {resume ? (
             <Link
               to="/app/formations/$slug"
               params={{ slug: resume.slug }}
-              className="group relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-3xl border border-[var(--border)] bg-black p-6 text-white"
+              className="group relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[18px] border border-[var(--ga5)] bg-black p-6 text-white"
             >
               {resume.cover_image_url && (
                 <img src={resume.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50 transition group-hover:opacity-60" />
               )}
               <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
               <div className="relative">
-                <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Continuer</p>
-                <h2 className="mt-1 font-display text-2xl font-bold tracking-tight">{resume.title}</h2>
+                <p className="text-[13px] font-medium text-white/70">Continuer</p>
+                <h2 className="mt-1 text-[28px] font-semibold leading-[1.1] tracking-[-0.02em]">{resume.title}</h2>
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="h-1.5 w-40 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full rounded-full bg-white" style={{ width: `${resume.progress_percent ?? 0}%` }} />
+                  <div className="h-1 w-40 overflow-hidden rounded-full bg-white/20">
+                    <div className="h-full rounded-full bg-[#fff]" style={{ width: `${resume.progress_percent ?? 0}%` }} />
                   </div>
-                  <span className="text-sm font-semibold tabular-nums">{resume.progress_percent ?? 0}%</span>
-                  <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">
+                  <span className="text-[13px] font-medium tabular-nums">{resume.progress_percent ?? 0} %</span>
+                  <span className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#fff] px-4 text-[14px] font-medium text-black">
                     <PlayCircle className="h-4 w-4" />
                     Reprendre
                   </span>
@@ -371,9 +390,9 @@ function MemberHome() {
               </div>
             </Link>
           ) : (
-            <div className="flex min-h-[220px] flex-col justify-end rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6">
-              <h2 className="font-display text-2xl font-bold tracking-tight">Choisis ton premier programme</h2>
-              <p className="mt-1 text-[var(--muted-foreground)]">Commence par celui qui correspond à ton objectif.</p>
+            <div className="flex min-h-[260px] flex-col justify-end rounded-[18px] border border-[var(--ga5)] bg-[var(--g2)] p-6">
+              <h2 className="text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] text-[var(--g12)]">Choisis ton premier programme</h2>
+              <p className="mt-2 text-[15px] text-[var(--g11)]">Commence par celui qui correspond à ton objectif.</p>
               <Link to="/app/formations" className={cn(primaryButton, 'mt-5 self-start')}>
                 Voir les programmes <ArrowRight className="h-4 w-4" />
               </Link>
@@ -387,7 +406,7 @@ function MemberHome() {
       {inProgress.length > 1 && (
         <section>
           <SectionTitle title="En cours" />
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
             {inProgress.slice(1, 4).map((p) => (
               <ProgramCard key={p.id} program={p} locked={isLocked(p)} />
             ))}
@@ -399,12 +418,12 @@ function MemberHome() {
         <SectionTitle
           title="Tous les programmes"
           action={
-            <Link to="/app/formations" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--club-accent)]">
+            <Link to="/app/formations" className="inline-flex shrink-0 items-center gap-1 text-[14px] font-medium text-[var(--g11)] hover:text-[var(--g12)]">
               Tout voir <ArrowRight className="h-4 w-4" />
             </Link>
           }
         />
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
           {catalog.isLoading
             ? Array.from({ length: 3 }).map((_, i) => <ProgramCardSkeleton key={i} />)
             : programs.slice(0, 6).map((p) => <ProgramCard key={p.id} program={p} locked={isLocked(p)} />)}
@@ -415,16 +434,16 @@ function MemberHome() {
 }
 
 function NextEventCard({ event, loading }: { event: EventRow | null; loading: boolean }) {
-  if (loading) return <div className="min-h-[220px] animate-pulse rounded-3xl border border-[var(--border)] bg-[var(--card)]" />
+  if (loading) return <div className="min-h-[260px] animate-pulse rounded-[18px] border border-[var(--ga5)] bg-[var(--g2)]" />
   if (!event) {
     return (
       <Link
         to="/app/events"
-        className="flex min-h-[220px] flex-col justify-end rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 transition hover:border-[var(--muted-foreground)]/40"
+        className="flex min-h-[260px] flex-col justify-end rounded-[18px] border border-[var(--ga5)] bg-[var(--g2)] p-6 transition-colors hover:bg-[var(--g3)]"
       >
-        <CalendarDays className="h-6 w-6 text-[var(--club-accent)]" />
-        <h3 className="mt-3 font-display text-lg font-semibold">Pas de live prévu pour l'instant</h3>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">Regarde les replays en attendant.</p>
+        <CalendarDays className="h-6 w-6 text-[var(--g11)]" />
+        <h3 className="mt-4 text-[17px] font-semibold leading-[1.3] text-[var(--g12)]">Pas de live prévu pour l'instant</h3>
+        <p className="mt-1 text-[14px] text-[var(--g11)]">Regarde les replays en attendant.</p>
       </Link>
     )
   }
@@ -432,20 +451,20 @@ function NextEventCard({ event, loading }: { event: EventRow | null; loading: bo
   return (
     <Link
       to="/app/events"
-      className="flex min-h-[220px] flex-col rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 transition hover:border-[var(--muted-foreground)]/40"
+      className="flex min-h-[260px] flex-col rounded-[18px] border border-[var(--ga5)] bg-[var(--g2)] p-6 transition-colors hover:bg-[var(--g3)]"
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--club-accent)]">Prochain live</p>
-      <h3 className="mt-2 line-clamp-2 font-display text-xl font-semibold tracking-tight">{event.title}</h3>
+      <p className="text-[13px] font-medium text-[var(--g11)]">Prochain live</p>
+      <h3 className="mt-2 line-clamp-2 text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-[var(--g12)]">{event.title}</h3>
       <div className="mt-auto flex items-center gap-3 pt-6">
-        <span className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-[var(--club-raised)]">
-          <span className="text-[10px] font-bold uppercase text-[var(--muted-foreground)]">
+        <span className="flex h-14 w-14 flex-col items-center justify-center rounded-[10px] border border-[var(--ga5)] bg-[var(--g3)]">
+          <span className="text-[10px] font-semibold uppercase text-[var(--g11)]">
             {d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')}
           </span>
-          <span className="font-display text-xl font-bold leading-none">{d.getDate()}</span>
+          <span className="text-[20px] font-semibold leading-none text-[var(--g12)]">{d.getDate()}</span>
         </span>
-        <div className="text-sm">
-          <p className="font-semibold capitalize">{d.toLocaleDateString('fr-FR', { weekday: 'long' })}</p>
-          <p className="text-[var(--muted-foreground)]">
+        <div className="text-[13px]">
+          <p className="font-medium capitalize text-[var(--g12)]">{d.toLocaleDateString('fr-FR', { weekday: 'long' })}</p>
+          <p className="text-[var(--g11)]">
             {d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · {event.duration_minutes} min
           </p>
         </div>

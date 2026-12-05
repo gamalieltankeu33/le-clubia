@@ -36,8 +36,12 @@ function AccountPage() {
 
   return (
     <Page className="max-w-3xl">
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Mon compte</h1>
-      <div role="tablist" aria-label="Mon compte" className="mt-6 flex gap-6 border-b border-[var(--border)]">
+      <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-[var(--g12)] sm:text-[48px]">Mon compte</h1>
+      <div
+        role="tablist"
+        aria-label="Mon compte"
+        className="mt-6 inline-grid w-fit grid-flow-col rounded-[6px] bg-[var(--ga3)] p-0.5 shadow-[inset_0_0_0_1px_var(--ga2)]"
+      >
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -46,10 +50,8 @@ function AccountPage() {
             aria-selected={tab === t.id}
             onClick={() => navigate({ to: '/app/compte', search: { tab: t.id === 'profil' ? undefined : t.id }, replace: true })}
             className={cn(
-              '-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors',
-              tab === t.id
-                ? 'border-[var(--foreground)] text-[var(--foreground)]'
-                : 'border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+              'h-7 rounded-[4px] px-3 text-[14px] font-medium tracking-[-0.004em] transition-colors',
+              tab === t.id ? 'bg-[var(--g5)] text-[var(--g12)] shadow-sm' : 'text-[var(--g11)] hover:text-[var(--g12)]',
             )}
           >
             {t.label}
@@ -142,7 +144,7 @@ function ProfileTab() {
           <input
             value={user?.email ?? ''}
             readOnly
-            className="mt-1.5 h-11 w-full cursor-not-allowed rounded-xl border border-[var(--border)] bg-[var(--club-raised)] px-4 text-sm text-[var(--muted-foreground)]"
+            className="mt-1.5 h-11 w-full cursor-not-allowed rounded-[10px] border border-[var(--ga5)] bg-[var(--ga3)] px-4 text-sm text-[var(--muted-foreground)]"
           />
           <p className="mt-1.5 text-xs text-[var(--muted-foreground)]">
             Sert à te connecter. Pour le changer, écris-nous depuis la page Contact.
@@ -215,11 +217,11 @@ function PlanTab() {
   return (
     <div className="space-y-8">
       <Section title="Ton accès">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
+        <div className="rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-5">
           <p className="text-sm text-[var(--muted-foreground)]">
             {isAdmin ? 'Compte administrateur' : isFree ? 'Tu es sur le compte gratuit.' : 'Tu es membre du Club.'}
           </p>
-          <p className="mt-1 font-display text-2xl font-bold tracking-tight">
+          <p className="mt-1 text-[24px] font-semibold tracking-[-0.02em]">
             {isAdmin ? 'Accès complet' : isFree ? 'Gratuit' : current?.display_name ?? 'Membre du Club'}
           </p>
           {!isFree && endDate && (
@@ -239,15 +241,15 @@ function PlanTab() {
       {!isAdmin && (
         <Section title={isFree ? 'Choisis ta formule' : 'Prolonger ton accès'}>
           {plansQuery.isLoading ? (
-            <div className="h-40 animate-pulse rounded-2xl bg-[var(--card)]" />
+            <div className="h-40 animate-pulse rounded-[12px] bg-[var(--g3)]" />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {plans.map((p) => {
                 const monthly = p.duration_months > 1 ? Math.round(p.price_xof / p.duration_months) : null
                 return (
-                  <div key={p.id} className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
+                  <div key={p.id} className="flex flex-col rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-5">
                     <p className="font-semibold">{p.display_name}</p>
-                    <p className="mt-2 font-display text-3xl font-bold tracking-tight">
+                    <p className="mt-2 text-[32px] font-semibold tracking-[-0.03em]">
                       {formatXof(p.price_xof)}
                       <span className="text-base font-medium text-[var(--muted-foreground)]">
                         {' '}
@@ -326,10 +328,10 @@ function SettingsTab() {
               aria-checked={pref === value}
               onClick={() => setPref(value)}
               className={cn(
-                'flex flex-col items-center gap-2 rounded-2xl border p-4 text-sm font-semibold transition-colors',
+                'flex flex-col items-center gap-2 rounded-[12px] border p-4 text-[14px] font-medium transition-colors',
                 pref === value
-                  ? 'border-[var(--club-accent)] bg-[var(--club-accent-soft)]'
-                  : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--club-raised)]',
+                  ? 'border-[var(--g8)] bg-[var(--ga4)] text-[var(--g12)]'
+                  : 'border-[var(--ga5)] bg-[var(--g2)] text-[var(--g11)] hover:bg-[var(--g3)]',
               )}
             >
               <Icon className="h-5 w-5" />
@@ -341,7 +343,7 @@ function SettingsTab() {
       </Section>
 
       <Section title="E-mails">
-        <div className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+        <div className="divide-y divide-[var(--ga5)] rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)]">
           {EMAIL_PREFS.map(({ key, label, hint }) => {
             const checked = Boolean((profile as Record<string, unknown> | null)?.[key] ?? true)
             return (
@@ -362,12 +364,12 @@ function SettingsTab() {
                   aria-hidden
                   className={cn(
                     'relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--club-accent)]',
-                    checked ? 'bg-[var(--club-accent)]' : 'bg-[var(--club-raised)]',
+                    checked ? 'bg-[var(--club-accent)]' : 'bg-[var(--g6)]',
                   )}
                 >
                   <span
                     className={cn(
-                      'absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform',
+                      'absolute top-0.5 h-5 w-5 rounded-full bg-[#fff] shadow transition-transform',
                       checked ? 'translate-x-[22px]' : 'translate-x-0.5',
                     )}
                   />
@@ -406,7 +408,7 @@ function SettingsTab() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">{title}</h2>
+      <h2 className="mb-3 text-[13px] font-medium text-[var(--g11)]">{title}</h2>
       {children}
     </section>
   )
@@ -431,7 +433,7 @@ function Field({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 text-sm outline-none transition focus:border-[var(--club-accent)]"
+        className="mt-1.5 h-11 w-full rounded-[10px] border border-[var(--ga5)] bg-[var(--g3)] px-4 text-sm outline-none transition focus:border-[var(--ga6)]"
         {...rest}
       />
     </div>
@@ -459,7 +461,7 @@ function Select({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 text-sm outline-none transition focus:border-[var(--club-accent)]"
+        className="mt-1.5 h-11 w-full rounded-[10px] border border-[var(--ga5)] bg-[var(--g3)] px-3 text-sm outline-none transition focus:border-[var(--ga6)]"
       >
         <option value="">Choisir…</option>
         {options.map((o) => (

@@ -4,7 +4,7 @@ import { ArrowRight, Search, X } from 'lucide-react'
 import { useCatalog } from '@/lib/catalog'
 import { useIsFreeAccount } from '@/components/shared/premium-lock'
 import { ProgramCard, ProgramCardSkeleton, useProgramLocked } from '@/components/club/program-card'
-import { Page, primaryButton } from '@/components/club/page'
+import { chipClass, Page, primaryButton, searchField } from '@/components/club/page'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/app/formations/')({
@@ -40,54 +40,51 @@ function ProgramsPage() {
 
   return (
     <Page>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Programmes</h1>
-          <p className="mt-1 text-[var(--muted-foreground)]">
-            {catalog.isLoading
-              ? 'Chargement…'
-              : `${programs.length} programmes, ${programs.reduce((n, p) => n + p.chapter_count, 0)} leçons.`}
-          </p>
-        </div>
-        <label className="relative block w-full sm:w-80">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <label className="relative block w-full md:max-w-[356px]">
           <span className="sr-only">Rechercher un programme</span>
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--g9)]" />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Rechercher un programme"
-            className="h-11 w-full rounded-full border border-[var(--border)] bg-[var(--card)] pl-10 pr-4 text-sm outline-none transition focus:border-[var(--club-accent)]"
+            className={searchField}
           />
         </label>
+        {categories.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] md:ml-auto">
+            <button type="button" aria-pressed={!category} onClick={() => setCategory(null)} className={chipClass(!category)}>
+              Tous
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => setCategory(category === c ? null : c)}
+                className={chipClass(category === c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {categories.length > 1 && (
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <Chip active={!category} onClick={() => setCategory(null)}>
-            Tous
-          </Chip>
-          {categories.map((c) => (
-            <Chip key={c} active={category === c} onClick={() => setCategory(category === c ? null : c)}>
-              {c}
-            </Chip>
-          ))}
-        </div>
-      )}
-
       {isFree && (
-        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <p className="text-sm">
-            <span className="font-semibold">Les programmes sont réservés aux membres.</span>{' '}
-            <span className="text-[var(--muted-foreground)]">Ouvre-en un pour voir son contenu.</span>
+        <div className="mt-6 flex flex-col gap-3 rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[14px] leading-[21px]">
+            <span className="font-semibold text-[var(--g12)]">Les programmes sont réservés aux membres.</span>{' '}
+            <span className="text-[var(--g11)]">Ouvre-en un pour voir ce qu'il contient.</span>
           </p>
-          <Link to="/abonnement" className={cn(primaryButton, 'shrink-0 py-2.5')}>
+          <Link to="/abonnement" className={cn(primaryButton, 'shrink-0')}>
             Rejoindre Le Club <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
         {catalog.isLoading &&
           Array.from({ length: 6 }).map((_, i) => <ProgramCardSkeleton key={i} />)}
         {!catalog.isLoading &&
@@ -95,46 +92,28 @@ function ProgramsPage() {
       </div>
 
       {catalog.isError && (
-        <p className="mt-10 text-center text-[var(--muted-foreground)]">
+        <p className="mt-10 text-center text-[14px] text-[var(--g11)]">
           Impossible de charger les programmes.{' '}
-          <button type="button" onClick={() => catalog.refetch()} className="font-semibold text-[var(--club-accent)]">
+          <button type="button" onClick={() => catalog.refetch()} className="font-medium text-[var(--g12)] underline underline-offset-4">
             Réessayer
           </button>
         </p>
       )}
       {!catalog.isLoading && !catalog.isError && filtered.length === 0 && (
-        <div className="mt-12 text-center">
-          <p className="font-semibold">Aucun programme ne correspond.</p>
+        <div className="mt-16 text-center">
+          <p className="text-[16px] font-semibold text-[var(--g12)]">Aucun programme ne correspond.</p>
           <button
             type="button"
             onClick={() => {
               setQ('')
               setCategory(null)
             }}
-            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--club-accent)]"
+            className="mt-3 inline-flex items-center gap-1 text-[14px] font-medium text-[var(--g11)] hover:text-[var(--g12)]"
           >
             <X className="h-4 w-4" /> Effacer la recherche
           </button>
         </div>
       )}
     </Page>
-  )
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors',
-        active
-          ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-          : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
-      )}
-    >
-      {children}
-    </button>
   )
 }

@@ -477,41 +477,88 @@
    son propre thème (--lv-*) et n'est pas concernée.
    ===================================================================== */
 html[data-club-theme] {
+  /* Échelle de gris neutre (12 crans) + gris translucides, comme la
+     plateforme d'exemple. Clair ici, sombre plus bas. */
+  --g1: #FCFCFC;
+  --g2: #F9F9F9;
+  --g3: #F0F0F0;
+  --g4: #E8E8E8;
+  --g5: #E0E0E0;
+  --g6: #D9D9D9;
+  --g7: #CECECE;
+  --g8: #BBBBBB;
+  --g9: #8D8D8D;
+  --g11: #646464;
+  --g12: #202020;
+  --ga2: #00000005;
+  --ga3: #0000000F;
+  --ga4: #00000017;
+  --ga5: #0000001F;
+  --ga6: #00000026;
+
+  /* Une seule police partout, comme l'exemple. */
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --background: var(--g1);
+  --background-pure: var(--g1);
+  --foreground: var(--g12);
+  --foreground-soft: var(--g12);
+  --card: #FFFFFF;
+  --card-elevated: #FFFFFF;
+  --card-foreground: var(--g12);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--g12);
+  --secondary: var(--g3);
+  --secondary-foreground: var(--g12);
+  --muted: var(--g3);
+  --muted-foreground: var(--g11);
+  --border: var(--ga5);
+  --input: var(--ga5);
+  --ring: var(--g8);
+
   --club-accent: #2563EB;
   --club-accent-soft: rgb(37 99 235 / 0.1);
   --club-accent-ink: #FFFFFF;
-  --club-shell: #FFFFFF;
-  --club-raised: #F4F4F5;
+  --club-shell: var(--g1);
+  --club-raised: var(--ga3);
 }
 
 html[data-club-theme="dark"] {
   color-scheme: dark;
-  --background: #0E0E10;
-  --background-pure: #0E0E10;
-  --foreground: #F4F4F5;
-  --foreground-soft: #E4E4E7;
-  --card: #17171A;
-  --card-elevated: #1D1D21;
-  --card-foreground: #F4F4F5;
-  --popover: #1D1D21;
-  --popover-foreground: #F4F4F5;
+  --g1: #121212;
+  --g2: #1A1A1A;
+  --g3: #1F1F1F;
+  --g4: #292929;
+  --g5: #313131;
+  --g6: #3B3B3B;
+  --g7: #494949;
+  --g8: #606060;
+  --g9: #727272;
+  --g11: #B6B6B6;
+  --g12: #EDEDED;
+  --ga2: #FFFFFF05;
+  --ga3: #FFFFFF11;
+  --ga4: #FFFFFF1A;
+  --ga5: #FFFFFF22;
+  --ga6: #FFFFFF2D;
+
+  --card: var(--g2);
+  --card-elevated: var(--g3);
+  --popover: var(--g2);
   --primary: #3B82F6;
   --primary-light: #60A5FA;
   --primary-foreground: #FFFFFF;
-  --secondary: #222226;
-  --secondary-foreground: #F4F4F5;
-  --muted: #222226;
-  --muted-foreground: #A1A1AA;
-  --border: #2A2A2F;
-  --input: #2A2A2F;
-  --ring: #3B82F6;
-  --glass-bg: rgba(23, 23, 26, 0.7);
-  --black-cta: #F4F4F5;
-  --black-cta-foreground: #0E0E10;
+  --glass-bg: rgba(18, 18, 18, 0.7);
+  --black-cta: var(--g12);
+  --black-cta-foreground: var(--g1);
   --club-accent: #3B82F6;
   --club-accent-soft: rgb(59 130 246 / 0.16);
-  --club-shell: #121214;
-  --club-raised: #1D1D21;
+}
+
+html[data-club-theme] body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Anciennes pages aux couleurs codées en dur : on les ramène au thème

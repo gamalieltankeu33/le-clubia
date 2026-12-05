@@ -1103,7 +1103,7 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
   ]
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="px-4 pb-10 pt-6 lg:px-6 lg:pt-8">
       <Link
         to="/app/formations"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
@@ -1116,18 +1116,18 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
         <p className="mt-6 text-sm font-medium text-[var(--muted-foreground)]">
           {formation.category} · {LEVEL_LABELS[formation.level]}
         </p>
-        <h1 className="mt-1 max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-4xl">{formation.title}</h1>
+        <h1 className="mt-1 max-w-3xl text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-[var(--g12)] sm:text-[52px]">{formation.title}</h1>
 
-        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--border)] sm:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[var(--ga5)] bg-[var(--ga5)] sm:grid-cols-4">
           {stats.map(([k, v]) => (
-            <div key={k} className="bg-[var(--card)] px-4 py-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">{k}</dt>
-              <dd className="mt-0.5 font-display text-lg font-bold">{v}</dd>
+            <div key={k} className="bg-[var(--g2)] px-4 py-3">
+              <dt className="text-[12px] text-[var(--g11)]">{k}</dt>
+              <dd className="mt-0.5 text-[18px] font-semibold tracking-[-0.012em] text-[var(--g12)]">{v}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="relative mt-6 overflow-hidden rounded-3xl border border-[var(--border)]">
+        <div className="relative mt-6 overflow-hidden rounded-[12px] border border-[var(--ga5)]">
           {formation.cover_image_url ? (
             <img src={formation.cover_image_url} alt="" className="aspect-[21/9] w-full object-cover" />
           ) : (
@@ -1136,7 +1136,7 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
           <button
             type="button"
             onClick={() => void share()}
-            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/75"
+            className="absolute right-4 top-4 inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-white/10 bg-[#171717]/80 px-3 text-[14px] font-medium text-white backdrop-blur transition hover:bg-[#171717]"
           >
             <Link2 className="h-4 w-4" />
             Partager
@@ -1148,7 +1148,7 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
         <div className="min-w-0 space-y-8">
           {formation.description && (
             <section>
-              <h2 className="font-display text-xl font-bold tracking-tight">À propos</h2>
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--g12)]">À propos</h2>
               <div className="mt-2 text-[var(--muted-foreground)]">
                 <MarkdownRenderer content={formation.description} />
               </div>
@@ -1156,13 +1156,13 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
           )}
 
           <section>
-            <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
+            <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--g12)]">
               Contenu du programme
             </h2>
             {chapters.length === 0 ? (
               <p className="mt-4 text-sm text-[var(--muted-foreground)]">Les leçons arrivent bientôt.</p>
             ) : (
-              <ol className="mt-3 divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+              <ol className="mt-4 divide-y divide-[var(--ga5)] overflow-hidden rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)]">
                 {chapters.map((c, i) => (
                   <li key={c.id}>
                     {picked === c.id ? (
@@ -1179,7 +1179,7 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
                       <button
                         type="button"
                         onClick={() => setPicked(c.id)}
-                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--club-raised)]"
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--g3)]"
                       >
                         <span className="w-6 shrink-0 text-sm font-semibold tabular-nums text-[var(--muted-foreground)]">
                           {i + 1}
@@ -1202,36 +1202,36 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
         </div>
 
         <aside className="h-fit space-y-4 lg:sticky lg:top-24">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-            <h3 className="font-display text-xl font-bold tracking-tight">Deviens membre du Club</h3>
+          <div className="rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-5">
+            <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--g12)]">Deviens membre du Club</h3>
             <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
               Ce programme et tous les autres sont inclus dans l'abonnement.
             </p>
             <Link
               to="/abonnement"
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--club-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+              className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--club-accent)] px-4 text-[14px] font-medium text-white transition hover:brightness-110"
             >
               <Sparkles className="h-4 w-4" />
               Rejoindre Le Club
             </Link>
           </div>
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">Ce qui est inclus</h3>
+          <div className="rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-5">
+            <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--g12)]">Ce qui est inclus</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-center gap-3">
-                <PlayCircle className="h-4 w-4 text-[var(--club-accent)]" />
+                <PlayCircle className="h-4 w-4 text-[var(--g12)]" />
                 {chapters.length} leçons vidéo
               </li>
               <li className="flex items-center gap-3">
-                <Clock className="h-4 w-4 text-[var(--club-accent)]" />
+                <Clock className="h-4 w-4 text-[var(--g12)]" />
                 {formatDuration(totalMinutes)} de contenu
               </li>
               <li className="flex items-center gap-3">
-                <CheckCircle2 className="h-4 w-4 text-[var(--club-accent)]" />
+                <CheckCircle2 className="h-4 w-4 text-[var(--g12)]" />
                 Suivi de ta progression
               </li>
               <li className="flex items-center gap-3">
-                <Star className="h-4 w-4 text-[var(--club-accent)]" />
+                <Star className="h-4 w-4 text-[var(--g12)]" />
                 Certificat à la fin
               </li>
             </ul>

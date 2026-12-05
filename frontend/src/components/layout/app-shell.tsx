@@ -35,8 +35,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [mobileOpen])
 
   return (
-    <div className="flex min-h-screen max-w-full overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
-      <aside className="hidden w-[248px] shrink-0 border-r border-[var(--border)] lg:block">
+    <div className="flex min-h-screen max-w-full overflow-x-clip bg-[var(--g1)] text-[var(--g12)]">
+      <aside className="hidden w-[280px] shrink-0 border-r border-[var(--ga5)] lg:block">
         <div className="sticky top-0 h-screen">
           <AppSidebar />
         </div>
@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavigation onOpenMobileMenu={() => setMobileOpen(true)} />
         <main
-          className="mx-auto w-full min-w-0 max-w-[1240px] flex-1 pb-[88px] lg:pb-10"
+          className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 pb-[88px] lg:pb-0"
           style={{ scrollPaddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}
         >
           <PageErrorBoundary>{children}</PageErrorBoundary>
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="fixed inset-y-0 left-0 z-50 w-[280px] border-r border-[var(--border)] lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[280px] border-r border-[var(--ga5)] lg:hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Menu"

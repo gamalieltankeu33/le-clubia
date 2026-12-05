@@ -82,22 +82,22 @@ function ContactPage() {
 
   return (
     <Page className="max-w-3xl">
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Dis-nous ce dont tu as besoin</h1>
+      <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-[var(--g12)] sm:text-[48px]">Dis-nous ce dont tu as besoin</h1>
       <p className="mt-2 text-[var(--muted-foreground)]">
         Une question, un souci, une idée : l'équipe te répond par e-mail ou sur WhatsApp.
       </p>
 
       {sent ? (
-        <div className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center">
+        <div className="mt-8 rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-8 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--club-accent)]" />
-          <p className="mt-3 font-display text-xl font-bold">Message envoyé</p>
+          <p className="mt-3 text-[20px] font-semibold tracking-[-0.01em]">Message envoyé</p>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">On revient vers toi rapidement.</p>
           <button type="button" onClick={() => setSent(false)} className="mt-5 text-sm font-semibold text-[var(--club-accent)]">
             Écrire un autre message
           </button>
         </div>
       ) : (
-        <form onSubmit={send} className="mt-8 space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
+        <form onSubmit={send} className="mt-8 space-y-5 rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-5 sm:p-6">
           <fieldset>
             <legend className="text-sm font-semibold">C'est à propos de…</legend>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -108,10 +108,10 @@ function ContactPage() {
                   aria-pressed={topic === t}
                   onClick={() => setTopic(t)}
                   className={cn(
-                    'rounded-full border px-4 py-2 text-sm transition-colors',
+                    'h-9 rounded-[8px] border px-3 text-[14px] font-medium transition-colors',
                     topic === t
-                      ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-                      : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+                      ? 'border-[var(--ga6)] bg-[var(--ga4)] text-[var(--g12)]'
+                      : 'border-[var(--ga5)] text-[var(--g11)] hover:bg-[var(--ga3)] hover:text-[var(--g12)]',
                   )}
                 >
                   {t}
@@ -130,7 +130,7 @@ function ContactPage() {
               rows={6}
               maxLength={4000}
               placeholder="Explique-nous ce dont tu as besoin…"
-              className="mt-1.5 w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-sm outline-none transition focus:border-[var(--club-accent)]"
+              className="mt-1.5 w-full resize-y rounded-[10px] border border-[var(--ga5)] bg-[var(--g3)] px-4 py-3 text-sm outline-none transition focus:border-[var(--ga6)]"
             />
           </div>
           <div className="flex flex-wrap items-center gap-4">
@@ -147,8 +147,8 @@ function ContactPage() {
 
       {(history.data?.length ?? 0) > 0 && (
         <section className="mt-10">
-          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">Tes messages</h2>
-          <ul className="mt-3 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <h2 className="text-[13px] font-medium text-[var(--g11)]">Tes messages</h2>
+          <ul className="mt-3 divide-y divide-[var(--ga5)] rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)]">
             {history.data!.map((r) => (
               <li key={r.id} className="px-5 py-4">
                 <div className="flex items-center justify-between gap-3">

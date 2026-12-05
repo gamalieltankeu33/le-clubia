@@ -1,10 +1,11 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { ArrowRight, Shield, Sparkles } from 'lucide-react'
+import { Shield } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 import { BrandLogo } from '@/components/brand-logo'
 import { useIsFreeAccount } from '@/components/shared/premium-lock'
-import { MAIN_NAV } from './nav-items'
+import { solidButton } from '@/components/club/page'
+import { MAIN_NAV, type NavItem } from './nav-items'
 
 /**
  * Barre latérale de l'espace membre. Desktop : fixe à gauche.
@@ -14,95 +15,116 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation()
   const isAdmin = useAuthStore((s) => s.isAdmin)()
   const isFree = useIsFreeAccount()
+  const profile = useAuthStore((s) => s.profile)
+
+  // Contact est séparé du reste par un trait, comme dans l'exemple.
+  const main = MAIN_NAV.filter((i) => i.to !== '/app/contact')
+  const contact = MAIN_NAV.filter((i) => i.to === '/app/contact')
 
   return (
-    <div className="flex h-full w-full flex-col bg-[var(--club-shell)]">
-      <div className="flex h-16 shrink-0 items-center px-5">
-        <Link to="/app/dashboard" onClick={onNavigate} className="inline-flex">
-          <BrandLogo size="sm" variant="primary" asLink={false} />
+    <div className="flex h-full w-full flex-col bg-[var(--g1)] text-[var(--g12)]">
+      <div className="flex h-[74px] shrink-0 items-center px-4">
+        <Link to="/app/dashboard" onClick={onNavigate} className="inline-flex items-center gap-2">
+          <BrandLogo size="sm" display="mark" asLink={false} />
+          <span className="text-[21px] font-bold leading-none tracking-[-0.02em]">le club ia</span>
         </Link>
       </div>
 
-      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-3 py-2">
+      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-2 pt-2">
         <ul className="space-y-1">
-          {MAIN_NAV.map((item) => {
-            const active = pathname.startsWith(item.matchPrefix)
-            return (
-              <li key={item.to}>
-                <Link
-                  to={item.to}
-                  onClick={onNavigate}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors',
-                    active
-                      ? 'bg-[var(--club-raised)] text-[var(--foreground)]'
-                      : 'text-[var(--muted-foreground)] hover:bg-[var(--club-raised)] hover:text-[var(--foreground)]',
-                  )}
-                >
-                  <item.icon
-                    className={cn('h-5 w-5 shrink-0', active && 'text-[var(--club-accent)]')}
-                    strokeWidth={active ? 2.2 : 1.8}
-                  />
-                  {item.label}
-                </Link>
-              </li>
-            )
-          })}
+          {main.map((item) => (
+            <NavRow key={item.to} item={item} active={pathname.startsWith(item.matchPrefix)} onNavigate={onNavigate} />
+          ))}
+        </ul>
+        <div className="mx-2 my-4 h-px bg-[var(--ga5)]" />
+        <ul className="space-y-1">
+          {contact.map((item) => (
+            <NavRow key={item.to} item={item} active={pathname.startsWith(item.matchPrefix)} onNavigate={onNavigate} />
+          ))}
           {isAdmin && (
-            <li className="pt-3">
-              <Link
-                to="/app/admin"
-                onClick={onNavigate}
-                className={cn(
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors',
-                  pathname.startsWith('/app/admin')
-                    ? 'bg-[var(--club-raised)] text-[var(--foreground)]'
-                    : 'text-[var(--muted-foreground)] hover:bg-[var(--club-raised)] hover:text-[var(--foreground)]',
-                )}
-              >
-                <Shield className="h-5 w-5 shrink-0" strokeWidth={1.8} />
-                Administration
-              </Link>
-            </li>
+            <NavRow
+              item={{ to: '/app/admin', label: 'Administration', icon: Shield, matchPrefix: '/app/admin' }}
+              active={pathname.startsWith('/app/admin')}
+              onNavigate={onNavigate}
+            />
           )}
         </ul>
       </nav>
 
-      <div className="p-3">
-        {isFree ? (
-          <Link
-            to="/abonnement"
-            onClick={onNavigate}
-            className="group block rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 transition hover:border-[var(--club-accent)]"
-          >
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--muted-foreground)]" />
-              Compte gratuit
-            </p>
-            <p className="mt-2 text-sm font-semibold leading-snug text-[var(--foreground)]">
-              Passe membre pour débloquer tous les programmes.
-            </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--club-accent)]">
-              Rejoindre Le Club
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-        ) : (
-          <Link
-            to="/app/compte"
-            search={{ tab: 'abonnement' } as never}
-            onClick={onNavigate}
-            className="block rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 transition hover:border-[var(--club-accent)]"
-          >
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--club-accent)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              {isAdmin ? 'Administrateur' : 'Membre du Club'}
-            </p>
-            <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">Accès à tous les programmes.</p>
-          </Link>
-        )}
+      <div className="p-2">
+        <div className="relative overflow-hidden rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)]">
+          <div className="h-16 bg-gradient-to-b from-[var(--ga4)] to-transparent" />
+          <div className="relative -mt-8 flex flex-col gap-3 px-3 pb-3">
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="" className="h-11 w-11 rounded-full border border-[var(--ga5)] object-cover" />
+            ) : (
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--ga5)] bg-[var(--g4)] text-[15px] font-semibold">
+                {(profile?.first_name?.[0] ?? '?').toUpperCase()}
+              </span>
+            )}
+            {isFree ? (
+              <>
+                <div>
+                  <p className="text-[18px] font-semibold leading-[27px] tracking-[-0.012em]">Compte gratuit</p>
+                  <p className="mt-1 text-[14px] leading-[21px] text-[var(--g11)]">
+                    Rejoins Le Club pour débloquer tous les programmes.
+                  </p>
+                </div>
+                <Link to="/abonnement" onClick={onNavigate} className={cn(solidButton, 'w-full')}>
+                  Rejoindre Le Club
+                </Link>
+              </>
+            ) : (
+              <>
+                <div>
+                  <p className="text-[18px] font-semibold leading-[27px] tracking-[-0.012em]">
+                    {isAdmin ? 'Administrateur' : 'Membre du Club'}
+                  </p>
+                  <p className="mt-1 text-[14px] leading-[21px] text-[var(--g11)]">Tous les programmes sont ouverts.</p>
+                </div>
+                <Link
+                  to="/app/compte"
+                  search={{ tab: 'abonnement' } as never}
+                  onClick={onNavigate}
+                  className={cn(solidButton, 'w-full')}
+                >
+                  Mon abonnement
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </div>
+  )
+}
+
+function NavRow({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+  return (
+    <li>
+      <Link
+        to={item.to}
+        onClick={onNavigate}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'relative flex h-11 w-full items-center gap-2 rounded-[8px] border pl-[13px] pr-[7px] transition-colors',
+          active ? 'border-[var(--ga5)] bg-[var(--ga3)]' : 'border-transparent hover:bg-[var(--ga3)]',
+        )}
+      >
+        {active && <span className="absolute -left-[5px] top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-[var(--club-accent)]" />}
+        <item.icon
+          className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-[var(--club-accent)]' : 'text-[var(--g11)]')}
+          strokeWidth={2}
+        />
+        <span
+          className={cn(
+            'flex-1 whitespace-nowrap text-[16px] font-semibold leading-[1.4] tracking-[-0.32px]',
+            active ? 'text-[var(--g12)]' : 'text-[var(--g11)]',
+          )}
+        >
+          {item.label}
+        </span>
+      </Link>
+    </li>
   )
 }

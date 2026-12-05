@@ -178,12 +178,16 @@ function EventsPage() {
 
   return (
     <Page>
-      <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Événements</h1>
-      <p className="mt-2 max-w-xl text-[var(--muted-foreground)]">
+      <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-[var(--g12)] sm:text-[56px]">Événements</h1>
+      <p className="mt-2 max-w-[56ch] text-[15px] leading-[1.45] text-[var(--g11)] sm:text-[16px]">
         Lives, masterclasses et sessions de questions avec l'équipe du Club.
       </p>
 
-      <div role="tablist" aria-label="Événements" className="mt-6 inline-flex rounded-full border border-[var(--border)] bg-[var(--card)] p-1">
+      <div
+        role="tablist"
+        aria-label="Événements"
+        className="mt-6 inline-grid w-fit grid-flow-col rounded-[6px] bg-[var(--ga3)] p-0.5 shadow-[inset_0_0_0_1px_var(--ga2)]"
+      >
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -192,10 +196,10 @@ function EventsPage() {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+              'h-7 rounded-[4px] px-3 text-[14px] font-medium tracking-[-0.004em] transition-colors',
               tab === t.id
-                ? 'bg-[var(--club-raised)] text-[var(--foreground)]'
-                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+                ? 'bg-[var(--g5)] text-[var(--g12)] shadow-sm'
+                : 'text-[var(--g11)] hover:text-[var(--g12)]',
             )}
           >
             {t.label}
@@ -203,10 +207,14 @@ function EventsPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5">
         {loading &&
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
+            <div key={i} className="rounded-[18px] border border-[var(--ga5)] bg-[var(--g2)] p-2.5">
+              <div className="aspect-square animate-pulse rounded-[12px] bg-[var(--g3)]" />
+              <div className="mx-1.5 mt-3 h-4 w-3/4 animate-pulse rounded bg-[var(--g3)]" />
+              <div className="mx-1.5 mb-2 mt-2 h-3 w-1/2 animate-pulse rounded bg-[var(--g3)]" />
+            </div>
           ))}
         {!loading &&
           list.map((ev) => (
@@ -220,16 +228,16 @@ function EventsPage() {
       </div>
 
       {!loading && list.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-14 text-center">
+        <div className="mt-6 flex flex-col items-center rounded-[12px] border border-[var(--ga5)] px-6 py-16 text-center">
           {tab === 'upcoming' ? (
-            <CalendarDays className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" />
+            <CalendarDays className="h-7 w-7 text-[var(--g9)]" />
           ) : (
-            <Video className="mx-auto h-8 w-8 text-[var(--muted-foreground)]" />
+            <Video className="h-7 w-7 text-[var(--g9)]" />
           )}
-          <p className="mt-3 font-semibold">
+          <p className="mt-3 text-[16px] font-semibold text-[var(--g12)]">
             {tab === 'upcoming' ? 'Aucun événement prévu pour le moment' : tab === 'past' ? 'Aucun événement passé' : 'Aucun replay pour le moment'}
           </p>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+          <p className="mt-1 text-[14px] text-[var(--g11)]">
             {tab === 'upcoming' ? 'Les prochains lives seront annoncés ici.' : 'Les replays arrivent juste après chaque live.'}
           </p>
         </div>
@@ -258,60 +266,59 @@ function EventTile({ event, locked, onWatch }: { event: EventPreview; locked: bo
   const isPast = start.getTime() < Date.now() - CUTOFF_MS
   const live = !isPast && isLiveNow(event.starts_at, event.duration_minutes)
 
+  const action = 'flex h-10 w-full items-center justify-center gap-2 rounded-[10px] text-[14px] font-medium tracking-[-0.004em] transition-colors'
+
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#0F1E4D] to-[#2563EB]">
+    <article className="flex flex-col rounded-[18px] border border-[var(--ga5)] bg-[var(--g2)] p-2.5">
+      <div className="relative aspect-square overflow-hidden rounded-[12px] bg-gradient-to-br from-[#0F1E4D] to-[#2563EB]">
         {event.cover_image_url && (
           <img src={event.cover_image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         )}
         <span
           className={cn(
-            'absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur',
-            live ? 'bg-red-600 text-white' : 'bg-white/90 text-neutral-900',
+            'absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold backdrop-blur-[8px]',
+            live ? 'bg-red-600 text-white' : 'bg-white/85 text-black',
           )}
         >
           {live && <Radio className="h-3 w-3" />}
           {live ? 'En direct' : isPast ? start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : relativeDay(event.starts_at)}
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-xs font-medium text-[var(--muted-foreground)]">
-          En ligne · {TYPE_LABELS[event.type] ?? 'Événement'}
+      <div className="mx-1.5 flex flex-1 flex-col">
+        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--g11)]">
+          <span>En ligne</span>
+          <span aria-hidden>·</span>
+          <span>{TYPE_LABELS[event.type] ?? 'Événement'}</span>
         </p>
-        <h3 className="mt-1 line-clamp-2 font-display text-lg font-semibold leading-snug tracking-tight">{event.title}</h3>
-        <p className="mt-1 text-sm capitalize text-[var(--muted-foreground)]">
-          {start.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })},{' '}
+        <h3 className="mt-1 line-clamp-2 text-[17px] font-semibold leading-[1.3] text-[var(--g12)]">{event.title}</h3>
+        <p className="mt-1.5 text-[13px] text-[var(--g11)]">
+          <span className="font-medium capitalize text-[var(--g12)]">
+            {start.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })},
+          </span>{' '}
           {start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} · {event.duration_minutes} min
         </p>
 
-        <div className="mt-auto pt-4">
+        <div className="mb-1 mt-auto pt-4">
           {locked ? (
-            <Link
-              to="/abonnement"
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold transition hover:bg-[var(--club-raised)]"
-            >
+            <Link to="/abonnement" className={cn(action, 'border border-[var(--ga5)] text-[var(--g12)] hover:bg-[var(--ga3)]')}>
               <Lock className="h-4 w-4" />
               Réservé aux membres
             </Link>
           ) : isPast ? (
-            event.replay_url ? (
-              <button
-                type="button"
-                onClick={onWatch}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--club-accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
-              >
+            event.has_replay ? (
+              <button type="button" onClick={onWatch} className={cn(action, 'bg-[var(--g12)] text-[var(--g1)] hover:opacity-90')}>
                 <PlayCircle className="h-4 w-4" />
                 Voir le replay
               </button>
             ) : (
-              <p className="text-center text-sm text-[var(--muted-foreground)]">Replay bientôt disponible</p>
+              <p className="py-2 text-center text-[13px] text-[var(--g11)]">Replay bientôt disponible</p>
             )
           ) : live && event.meet_url ? (
             <a
               href={event.meet_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
+              className={cn(action, 'bg-red-600 text-white hover:brightness-110')}
             >
               <Radio className="h-4 w-4" />
               Rejoindre maintenant
@@ -320,7 +327,7 @@ function EventTile({ event, locked, onWatch }: { event: EventPreview; locked: bo
             <button
               type="button"
               onClick={() => downloadIcs(event as unknown as Event)}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold transition hover:bg-[var(--club-raised)]"
+              className={cn(action, 'border border-[var(--ga5)] text-[var(--g12)] hover:bg-[var(--ga3)]')}
             >
               <CalendarPlus className="h-4 w-4" />
               Ajouter à mon agenda

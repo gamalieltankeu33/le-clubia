@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Clock, Lock, PlayCircle } from 'lucide-react'
+import { ArrowRight, Lock } from 'lucide-react'
 import { formatDuration } from '@/lib/formation-helpers'
 import {
   useIsChallengeUser,
@@ -27,7 +27,11 @@ export function useProgramLocked() {
   }
 }
 
-/** Carte d'un programme : couverture, cadenas, leçons et durée, progression. */
+const LEVEL_DOTS: Record<string, number> = { debutant: 1, intermediaire: 2, avance: 3 }
+
+/** Carte d'un programme, sur le modèle de l'exemple : couverture 16:9,
+ *  cadenas carré, titre 20 px, description, pied avec leçons, durée,
+ *  niveau en points et flèche. */
 export function ProgramCard({
   program,
   locked,
@@ -39,53 +43,56 @@ export function ProgramCard({
 }) {
   const percent = program.progress_percent ?? 0
   const started = !locked && (program.has_started || percent > 0)
+  const dots = LEVEL_DOTS[program.level as string] ?? 0
 
   return (
     <Link
       to="/app/formations/$slug"
       params={{ slug: program.slug }}
-      className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition hover:-translate-y-0.5 hover:border-[var(--muted-foreground)]/40',
-        className,
-      )}
+      className={cn('group block h-full min-w-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--g8)]', className)}
     >
-      <div className="relative">
-        <CoverImage src={program.cover_image_url} alt={program.title} />
-        {locked && (
-          <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur">
-            <Lock className="h-4 w-4" aria-label="Réservé aux membres" />
-          </span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-xs font-medium text-[var(--muted-foreground)]">{program.category}</p>
-        <h3 className="mt-1 line-clamp-2 font-display text-[17px] font-semibold leading-snug tracking-tight">
-          {program.title}
-        </h3>
-        {program.description && (
-          <p className="mt-1.5 line-clamp-1 text-sm text-[var(--muted-foreground)]">{program.description}</p>
-        )}
-        <div className="mt-auto flex items-center gap-3 pt-4 text-[13px] text-[var(--muted-foreground)]">
-          <span className="inline-flex items-center gap-1">
-            <PlayCircle className="h-3.5 w-3.5" />
-            {program.chapter_count} leçon{program.chapter_count > 1 ? 's' : ''}
-          </span>
-          {program.duration_minutes > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />
-              {formatDuration(program.duration_minutes)}
+      <div className="flex h-full flex-col overflow-hidden rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] transition-colors group-hover:bg-[var(--g3)]">
+        <div className="relative border-b border-[var(--ga5)]">
+          <CoverImage src={program.cover_image_url} alt={program.title} />
+          {locked && (
+            <span className="absolute left-3 top-3 flex items-center rounded-[4px] border border-white/10 bg-[#171717] p-2 text-white">
+              <Lock className="h-4 w-4" aria-label="Réservé aux membres" />
             </span>
           )}
-          <ArrowUpRight className="ml-auto h-4 w-4 transition group-hover:text-[var(--foreground)]" />
-        </div>
-        {started && (
-          <div className="mt-3 flex items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--club-raised)]">
-              <div className="h-full rounded-full bg-[var(--club-accent)]" style={{ width: `${Math.min(100, percent)}%` }} />
+          {started && (
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-black/30">
+              <div className="h-full bg-[var(--club-accent)]" style={{ width: `${Math.min(100, percent)}%` }} />
             </div>
-            <span className="text-xs font-semibold tabular-nums">{percent}%</span>
-          </div>
-        )}
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-2 p-4">
+          <h3 className="line-clamp-2 text-[20px] font-semibold leading-[26px] text-[var(--g12)]">{program.title}</h3>
+          {program.description && (
+            <p className="line-clamp-2 text-[14px] leading-[22.4px] text-[var(--g11)]">{program.description}</p>
+          )}
+        </div>
+        <div className="flex items-stretch border-t border-[var(--ga5)] text-[12px] leading-[16.8px] text-[var(--g11)]">
+          <span className="flex-1 px-2 py-2.5 pl-4">
+            {program.chapter_count} leçon{program.chapter_count > 1 ? 's' : ''}
+            {started && <span className="text-[var(--g12)]"> · {percent} %</span>}
+          </span>
+          {program.duration_minutes > 0 && (
+            <span className="px-2 py-2.5">{formatDuration(program.duration_minutes)}</span>
+          )}
+          {dots > 0 && (
+            <span className="flex items-center gap-1 px-2" aria-label={`Niveau ${dots} sur 3`}>
+              {[1, 2, 3].map((i) => (
+                <span
+                  key={i}
+                  className={cn('h-[5px] w-[5px] rounded-full', i <= dots ? 'bg-[var(--g12)]' : 'bg-[var(--g8)]')}
+                />
+              ))}
+            </span>
+          )}
+          <span className="flex items-center border-l border-[var(--ga5)] px-3 text-[var(--g11)] transition-colors group-hover:text-[var(--g12)]">
+            <ArrowRight className="h-4 w-4" />
+          </span>
+        </div>
       </div>
     </Link>
   )
@@ -94,13 +101,14 @@ export function ProgramCard({
 /** Squelette de chargement d'une carte. */
 export function ProgramCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-      <div className="aspect-video animate-pulse bg-[var(--club-raised)]" />
+    <div className="overflow-hidden rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)]">
+      <div className="aspect-video animate-pulse bg-[var(--g3)]" />
       <div className="space-y-2 p-4">
-        <div className="h-3 w-1/3 animate-pulse rounded bg-[var(--club-raised)]" />
-        <div className="h-4 w-4/5 animate-pulse rounded bg-[var(--club-raised)]" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-[var(--club-raised)]" />
+        <div className="h-5 w-3/5 animate-pulse rounded bg-[var(--g3)]" />
+        <div className="h-3.5 w-full animate-pulse rounded bg-[var(--g3)]" />
+        <div className="h-3.5 w-4/5 animate-pulse rounded bg-[var(--g3)]" />
       </div>
+      <div className="h-10 border-t border-[var(--ga5)]" />
     </div>
   )
 }
