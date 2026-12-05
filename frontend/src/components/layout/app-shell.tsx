@@ -3,6 +3,7 @@ import { useLocation } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { TopNavigation } from './top-navigation'
+import { JoinOfferDialog } from '@/components/club/join-offer-dialog'
 import { AppSidebar } from './app-sidebar'
 import { MobileBottomNav } from './mobile-bottom-nav'
 import { NotificationPanel } from '@/components/notifications/notification-panel'
@@ -60,6 +61,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <PageErrorBoundary>{children}</PageErrorBoundary>
         </main>
       </div>
+
+      <JoinOfferDialog />
 
       <AnimatePresence>
         {mobileOpen && (

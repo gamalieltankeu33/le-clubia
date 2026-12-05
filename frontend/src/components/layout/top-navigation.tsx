@@ -14,8 +14,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { WELCOME_OFFER, isOfferActive } from '@/lib/offer'
 import { useClubThemePref, type ClubThemePref } from '@/lib/club-theme'
 import { pageTitle, WHATSAPP_URL } from './nav-items'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 const OFFER_DISMISS_KEY = 'clubia-offer-banner-dismissed'
 
@@ -38,6 +40,7 @@ function OfferBanner() {
       return false
     }
   })
+  const offerOn = isOfferActive()
   if (hidden) return null
 
   function dismiss() {
@@ -53,18 +56,21 @@ function OfferBanner() {
     <div className="flex h-[49px] items-center gap-3 border-b border-[var(--ga5)] bg-[var(--g1)] px-3 sm:px-4">
       <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--club-accent)] px-2 py-0.5 text-[12px] font-medium text-white sm:inline-flex">
         <Sparkles className="h-3 w-3" />
-        Le Club
+        {offerOn ? `-${WELCOME_OFFER.percent} %` : 'Le Club'}
       </span>
       <p className="min-w-0 flex-1 truncate text-[14px] text-[var(--g11)]">
-        Tous les programmes, les lives et leurs replays t'attendent dans Le Club.
+        {offerOn
+          ? `-${WELCOME_OFFER.percent} % sur ton premier mois dans Le Club, pour une durée limitée.`
+          : "Tous les programmes, les lives et leurs replays t'attendent dans Le Club."}
       </p>
-      <Link
-        to="/abonnement"
+      <button
+        type="button"
+        onClick={openJoinOffer}
         className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#D4F048] pl-3 pr-2.5 text-[14px] font-medium tracking-[-0.004em] text-[#090A0A] transition hover:brightness-105"
       >
         Rejoindre
         <ArrowRight className="h-4 w-4" />
-      </Link>
+      </button>
       <button
         type="button"
         onClick={dismiss}
@@ -142,7 +148,11 @@ function TopBar({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
           </IconLink>
           <NotificationBell className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--ga5)] bg-[var(--g2)] text-[var(--g11)] transition-colors hover:bg-[var(--ga3)] hover:text-[var(--g12)]" />
 
-          <DropdownMenu>
+          {/* Non modal : le verrou de défilement de Radix met overflow:hidden sur
+              <body>, ce qui (avec overflow-x:clip sur <html>) décroche la barre
+              collante. Si la page était défilée, la barre et le menu sortaient
+              alors de l'écran. */}
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger className="flex items-center gap-3 rounded-[64px] border border-[var(--g7)] bg-[var(--g5)] py-1 pl-1.5 pr-1.5 transition-colors hover:bg-[var(--g6)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--g8)] dark:border-[var(--g7)]">
               <AvatarDisplay
                 avatarUrl={profile?.avatar_url}
@@ -189,7 +199,7 @@ function TopBar({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
               {isFree && (
                 <DropdownMenuItem
                   className="cursor-pointer font-semibold text-[var(--primary)]"
-                  onSelect={() => navigate({ to: '/abonnement' })}
+                  onSelect={() => openJoinOffer()}
                 >
                   <Sparkles className="mr-2 h-4 w-4" />
                   Rejoindre Le Club

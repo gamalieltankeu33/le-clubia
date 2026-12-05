@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CalendarDays, CalendarPlus, Lock, PlayCircle, Radio, Video, X } from 'lucide-react'
@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { VideoEmbed } from '@/components/shared/video-embed'
 import { useIsGuestFormationUser } from '@/components/shared/premium-lock'
 import { Page } from '@/components/club/page'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 type Event = Database['public']['Tables']['events']['Row']
 
@@ -300,10 +301,10 @@ function EventTile({ event, locked, onWatch }: { event: EventPreview; locked: bo
 
         <div className="mb-1 mt-auto pt-4">
           {locked ? (
-            <Link to="/abonnement" className={cn(action, 'border border-[var(--ga5)] text-[var(--g12)] hover:bg-[var(--ga3)]')}>
+            <button type="button" onClick={openJoinOffer} className={cn(action, 'border border-[var(--ga5)] text-[var(--g12)] hover:bg-[var(--ga3)]')}>
               <Lock className="h-4 w-4" />
               Réservé aux membres
-            </Link>
+            </button>
           ) : isPast ? (
             event.has_replay ? (
               <button type="button" onClick={onWatch} className={cn(action, 'bg-[var(--g12)] text-[var(--g1)] hover:opacity-90')}>

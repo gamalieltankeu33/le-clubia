@@ -3,6 +3,7 @@ import { ArrowLeft, Crown, Lock, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 /**
  * Helper unique : true ssi l'utilisateur courant est sur Plan Découverte
@@ -134,10 +135,10 @@ export function PremiumLockedScreen({
         </div>
 
         <Button asChild className="mt-7 w-full sm:w-auto">
-          <Link to="/abonnement">
+          <button type="button" onClick={openJoinOffer}>
             <Sparkles className="h-4 w-4" />
             Passer au Plan 3 mois
-          </Link>
+          </button>
         </Button>
 
         <p className="mt-4 text-xs text-[var(--muted-foreground)]">
@@ -233,10 +234,10 @@ export function ChallengeLockedScreen({
         </div>
 
         <Button asChild className="mt-7 w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white">
-          <Link to="/abonnement">
+          <button type="button" onClick={openJoinOffer}>
             <Sparkles className="h-4 w-4" />
             Rejoindre le Club IA complet
-          </Link>
+          </button>
         </Button>
       </div>
     </div>
@@ -293,10 +294,10 @@ export function GuestFormationLockedScreen({
             </Link>
           </Button>
           <Button asChild className="w-full sm:w-auto bg-[var(--primary)] hover:bg-[var(--primary)]/90 text-white">
-            <Link to="/abonnement">
+            <button type="button" onClick={openJoinOffer}>
               <Sparkles className="h-4 w-4" />
               Débloquer tout le Club
-            </Link>
+            </button>
           </Button>
         </div>
       </div>
@@ -369,10 +370,10 @@ export function ClubMemberLockedScreen({
             </Link>
           </Button>
           <Button asChild className="w-full sm:w-auto bg-[var(--primary)] hover:bg-[var(--primary)]/90 text-white">
-            <Link to="/abonnement">
+            <button type="button" onClick={openJoinOffer}>
               <Sparkles className="h-4 w-4" />
               Débloquer tout le Club
-            </Link>
+            </button>
           </Button>
         </div>
       </div>

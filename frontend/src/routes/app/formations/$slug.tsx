@@ -52,6 +52,7 @@ import {
   useIsGuestFormationUser,
   useIsTrialUser,
 } from '@/components/shared/premium-lock'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 export const Route = createFileRoute('/app/formations/$slug')({
   component: FormationDetailPage,
@@ -1171,9 +1172,9 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
                           <Lock className="h-4 w-4" />
                           Rejoins Le Club pour débloquer cette leçon
                         </span>
-                        <Link to="/abonnement" className="shrink-0 text-sm font-semibold text-[var(--club-accent)] underline">
+                        <button type="button" onClick={openJoinOffer} className="shrink-0 text-sm font-semibold text-[var(--club-accent)] underline">
                           Rejoindre
-                        </Link>
+                        </button>
                       </div>
                     ) : (
                       <button
@@ -1207,13 +1208,14 @@ function LockedFormationView({ outline }: { outline: OutlineData }) {
             <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
               Ce programme et tous les autres sont inclus dans l'abonnement.
             </p>
-            <Link
-              to="/abonnement"
+            <button
+              type="button"
+              onClick={openJoinOffer}
               className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--club-accent)] px-4 text-[14px] font-medium text-white transition hover:brightness-110"
             >
               <Sparkles className="h-4 w-4" />
               Rejoindre Le Club
-            </Link>
+            </button>
           </div>
           <div className="rounded-[12px] border border-[var(--ga5)] bg-[var(--g2)] p-5">
             <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--g12)]">Ce qui est inclus</h3>

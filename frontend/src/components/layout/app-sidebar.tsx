@@ -6,6 +6,7 @@ import { BrandLogo } from '@/components/brand-logo'
 import { useIsFreeAccount } from '@/components/shared/premium-lock'
 import { solidButton } from '@/components/club/page'
 import { MAIN_NAV, type NavItem } from './nav-items'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 /**
  * Barre latérale de l'espace membre. Desktop : fixe à gauche.
@@ -70,9 +71,14 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                     Rejoins Le Club pour débloquer tous les programmes.
                   </p>
                 </div>
-                <Link to="/abonnement" onClick={onNavigate} className={cn(solidButton, 'w-full')}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate?.()
+                    openJoinOffer()
+                  }} className={cn(solidButton, 'w-full')}>
                   Rejoindre Le Club
-                </Link>
+                </button>
               </>
             ) : (
               <>

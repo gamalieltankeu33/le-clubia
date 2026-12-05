@@ -12,6 +12,7 @@ import { Page, SectionTitle, primaryButton, primaryButtonLarge, secondaryButton,
 import { FAQ, TRUST_LOGOS } from '@/data/landing'
 import { cn } from '@/lib/utils'
 import type { Database } from '@/lib/database.types'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 export const Route = createFileRoute('/app/dashboard')({
   component: HomePage,
@@ -56,9 +57,9 @@ function JoinHome() {
           <div className="mt-10 w-full max-w-[860px]">
             <IntroVideo />
           </div>
-          <Link to="/abonnement" className={cn(primaryButtonLarge, 'mt-10')}>
+          <button type="button" onClick={openJoinOffer} className={cn(primaryButtonLarge, 'mt-10')}>
             Rejoindre Le Club
-          </Link>
+          </button>
         </section>
       </div>
 
@@ -149,9 +150,9 @@ function JoinHome() {
             <p className="text-[16px] leading-[1.5] text-[var(--g11)]">
               Tous les programmes, les lives, les replays et ton certificat. Paiement par Mobile Money ou carte.
             </p>
-            <Link to="/abonnement" className={cn(primaryButtonLarge, 'mt-6')}>
+            <button type="button" onClick={openJoinOffer} className={cn(primaryButtonLarge, 'mt-6')}>
               Rejoindre Le Club
-            </Link>
+            </button>
           </div>
         </div>
       </section>

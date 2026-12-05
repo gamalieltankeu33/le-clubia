@@ -12,7 +12,6 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/brand-logo'
@@ -21,6 +20,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import { useIsGuestFormationUser } from '@/components/shared/premium-lock'
 import { MessageBubble } from './message-bubble'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 const SUGGESTIONS = [
   'Quels outils IA pour débuter ?',
@@ -100,14 +100,17 @@ function PanelContent() {
             Ton invitation spéciale te donne un accès complet et gratuit à ta formation. Le Coach IA 24/7 fait partie de l'adhésion complète Le Club IA.
           </p>
           <div className="mt-6 flex flex-col gap-2 w-full max-w-xs">
-            <Link
-              to="/abonnement"
-              onClick={closePanel}
+            <button
+              type="button"
+              onClick={() => {
+                closePanel()
+                openJoinOffer()
+              }}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white shadow-md hover:brightness-110"
             >
               <Sparkles className="h-4 w-4" />
               Rejoindre Le Club IA
-            </Link>
+            </button>
             <Button variant="ghost" size="sm" onClick={closePanel}>
               Continuer ma formation
             </Button>

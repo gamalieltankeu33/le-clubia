@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { useCatalog } from '@/lib/catalog'
 import { useIsFreeAccount } from '@/components/shared/premium-lock'
 import { ProgramCard, ProgramCardSkeleton, useProgramLocked } from '@/components/club/program-card'
 import { chipClass, Page, primaryButton, searchField } from '@/components/club/page'
 import { cn } from '@/lib/utils'
+import { openJoinOffer } from '@/components/club/join-offer-dialog'
 
 export const Route = createFileRoute('/app/formations/')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -78,9 +79,9 @@ function ProgramsPage() {
             <span className="font-semibold text-[var(--g12)]">Les programmes sont réservés aux membres.</span>{' '}
             <span className="text-[var(--g11)]">Ouvre-en un pour voir ce qu'il contient.</span>
           </p>
-          <Link to="/abonnement" className={cn(primaryButton, 'shrink-0')}>
+          <button type="button" onClick={openJoinOffer} className={cn(primaryButton, 'shrink-0')}>
             Rejoindre Le Club <ArrowRight className="h-4 w-4" />
-          </Link>
+          </button>
         </div>
       )}
 
