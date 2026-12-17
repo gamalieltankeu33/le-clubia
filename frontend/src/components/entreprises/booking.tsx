@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { MessageCircle } from 'lucide-react'
 import { LINKS } from '@/data/landing'
 import { BOOKING } from '@/data/entreprises'
@@ -12,6 +13,9 @@ function calendlyEmbedUrl(dark: boolean) {
     embed_domain: window.location.hostname,
     embed_type: 'Inline',
     hide_gdpr_banner: '1',
+    // Le titre et la description sont déjà sur la page : l'agenda montre directement les dates.
+    hide_event_type_details: '1',
+    hide_landing_page_details: '1',
     primary_color: dark ? '3b82f6' : '2563eb',
     ...(dark ? { background_color: '1b1b1b', text_color: 'ededed' } : {}),
   })
@@ -22,16 +26,48 @@ const whatsappUrl = `${LINKS.whatsappContactFallback.replace(/\/+$/, '')}?text=$
   'Bonjour, je souhaite réserver un diagnostic IA offert pour mon entreprise.',
 )}`
 
+const MIN_HEIGHT = 620
+
 /** Réservation du diagnostic : l'agenda Calendly, ou WhatsApp tant que le lien n'est pas renseigné. */
 export function Booking({ dark }: { dark: boolean }) {
+  const [loaded, setLoaded] = useState(false)
+  const [height, setHeight] = useState(MIN_HEIGHT)
+  const frame = useRef<HTMLIFrameElement>(null)
+
+  // Calendly envoie la hauteur de son contenu : l'agenda s'agrandit (formulaire) sans barre de défilement.
+  useEffect(() => {
+    function onMessage(e: MessageEvent) {
+      if (e.origin !== 'https://calendly.com' || e.source !== frame.current?.contentWindow) return
+      const data = e.data as { event?: string; payload?: { height?: string } } | null
+      if (data?.event !== 'calendly.page_height') return
+      const h = parseInt(data.payload?.height ?? '', 10)
+      if (Number.isFinite(h)) setHeight(Math.max(MIN_HEIGHT, h))
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
   if (BOOKING.calendlyLink.trim()) {
     return (
-      <iframe
-        title="Agenda de réservation du diagnostic IA"
-        src={calendlyEmbedUrl(dark)}
-        className="h-[1050px] w-full rounded-2xl sm:h-[760px]"
-        loading="lazy"
-      />
+      <div className="relative">
+        {/* Connexions préparées dès l'ouverture de la page */}
+        <link rel="preconnect" href="https://calendly.com" />
+        <link rel="preconnect" href="https://assets.calendly.com" crossOrigin="" />
+        {!loaded && (
+          <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[var(--lv-muted)]">
+            <span className="size-8 animate-spin rounded-full border-[3px] border-[var(--lv-line)] border-t-[var(--lv-accent)]" />
+            <span className="text-sm">Chargement des créneaux…</span>
+          </div>
+        )}
+        <iframe
+          ref={frame}
+          title="Agenda de réservation du diagnostic IA"
+          src={calendlyEmbedUrl(dark)}
+          onLoad={() => setLoaded(true)}
+          style={{ height }}
+          className={`w-full rounded-2xl transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      </div>
     )
   }
 

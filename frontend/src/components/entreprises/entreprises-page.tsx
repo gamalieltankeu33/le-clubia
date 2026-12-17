@@ -148,31 +148,40 @@ function EntNav() {
   )
 }
 
-// ── Accroche ─────────────────────────────────────────────────────────
-function EntHero() {
+// ── Accroche + agenda ────────────────────────────────────────────────
+function EntHero({ dark }: { dark: boolean }) {
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
+    <section id="top" className="relative overflow-hidden pt-24 pb-14 sm:pt-32 sm:pb-20">
       <div
         aria-hidden
         className="pointer-events-none absolute top-0 right-[-10%] size-[620px] rounded-full bg-[radial-gradient(closest-side,rgb(37_99_235/0.12),transparent)]"
       />
-      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-        <div>
+      <Container className="relative grid items-start gap-8 lg:grid-cols-[1fr_minmax(0,540px)] lg:gap-14">
+        <div className="lg:pt-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-[var(--lv-line)] bg-white px-3 py-1.5 text-[13px] font-medium">
             <img src="/brand/mark.png" alt="" width={20} height={20} className="size-5" />
             {ENT_HERO.eyebrow}
           </span>
-          <h1 className="lv-h mt-6 text-[2.6rem] leading-[1.02] text-balance sm:text-6xl lg:text-[4.4rem]">
+          <h1 className="lv-h mt-5 text-[2.4rem] leading-[1.02] text-balance sm:text-6xl lg:text-[4rem]">
             {ENT_HERO.title} <span className="text-[var(--lv-accent)]">{ENT_HERO.titleAccent}</span>
           </h1>
-          <p className="mt-6 max-w-[36rem] text-[17px] leading-relaxed text-[var(--lv-muted)] sm:text-lg">{ENT_HERO.subtitle}</p>
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <DiagCta className="w-full sm:w-auto" />
-            <a href="#offres" className="text-center text-[15px] font-medium text-[var(--lv-muted)] hover:text-[var(--lv-ink)]">
-              Voir ce que nous construisons
-            </a>
+          <p className="mt-5 max-w-[36rem] text-[17px] leading-relaxed text-[var(--lv-muted)] sm:text-lg">{ENT_HERO.subtitle}</p>
+
+          <div className="mt-7 max-w-[36rem] rounded-2xl border border-[var(--lv-line)] bg-white p-4 sm:p-5">
+            <Eyebrow>Pendant le diagnostic offert, vous repartez avec</Eyebrow>
+            <ol className="mt-3 space-y-2">
+              {ENT_HERO.ticket.takeaways.map((t, i) => (
+                <li key={t} className="flex items-center gap-3 text-[15px] font-medium">
+                  <span className="lv-h inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-[var(--lv-accent-soft)] text-xs text-[var(--lv-accent)]">
+                    {i + 1}
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ol>
           </div>
-          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--lv-muted)]">
+
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--lv-muted)]">
             {ENT_HERO.reassurance.map((r) => (
               <li key={r} className="inline-flex items-center gap-1.5">
                 <Check aria-hidden className="size-4 text-[var(--lv-accent)]" />
@@ -180,41 +189,33 @@ function EntHero() {
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* Carte « ce que vous repartez avec » */}
-        <div className="lv-journey-card relative rounded-[28px] border border-[var(--lv-line)] p-6 shadow-[0_30px_60px_-30px_rgb(15_30_77/0.35)] sm:p-8">
-          <div className="flex items-center justify-between">
-            <span className="rounded-full bg-[var(--lv-accent)] px-3 py-1 text-[12px] font-semibold text-white">Offert</span>
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--lv-muted)]">
-              <Clock aria-hidden className="size-4" /> {BOOKING.duration} · visio
-            </span>
-          </div>
-          <p className="lv-h mt-6 text-3xl">{ENT_HERO.ticket.label}</p>
-          <Eyebrow className="mt-6">Vous repartez avec</Eyebrow>
-          <ol className="mt-3 space-y-3">
-            {ENT_HERO.ticket.takeaways.map((t, i) => (
-              <li key={t} className="flex gap-3 rounded-2xl border border-[var(--lv-line)] bg-white p-3.5 text-[15px] font-medium">
-                <span className="lv-h inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--lv-accent-soft)] text-sm text-[var(--lv-accent)]">
-                  {i + 1}
-                </span>
-                {t}
-              </li>
-            ))}
-          </ol>
-          <div className="mt-6 flex items-center gap-3 border-t border-[var(--lv-line)] pt-5">
-            <img
-              src={ABOUT.photo}
-              alt=""
-              width={44}
-              height={44}
-              className="size-11 rounded-full object-cover object-[50%_20%]"
-            />
+          <div className="mt-6 hidden items-center gap-3 lg:flex">
+            <img src={ABOUT.photo} alt="" width={44} height={44} className="size-11 rounded-full object-cover object-[50%_20%]" />
             <p className="text-sm leading-tight">
               <span className="block font-semibold">Avec {ABOUT.name}</span>
               <span className="text-[var(--lv-muted)]">{ABOUT.role}</span>
             </p>
           </div>
+        </div>
+
+        {/* L'agenda, visible dès l'arrivée sur la page */}
+        <div
+          id="diagnostic"
+          className="scroll-mt-24 rounded-[28px] border border-[var(--lv-line)] bg-white p-3 shadow-[0_30px_60px_-30px_rgb(15_30_77/0.35)] sm:p-4"
+        >
+          <div className="flex items-center justify-between gap-3 px-2 pt-2 pb-1">
+            <div className="flex items-center gap-3">
+              <img src={ABOUT.photo} alt="" width={40} height={40} className="size-10 rounded-full object-cover object-[50%_20%]" />
+              <p className="leading-tight">
+                <span className="lv-h block text-lg">{ENT_HERO.ticket.label}</span>
+                <span className="text-sm text-[var(--lv-muted)]">Choisissez une date ci-dessous</span>
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--lv-accent-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--lv-accent)]">
+              <Clock aria-hidden className="size-3.5" /> {BOOKING.duration}
+            </span>
+          </div>
+          <Booking dark={dark} />
         </div>
       </Container>
     </section>
@@ -463,12 +464,12 @@ function EntFaq() {
   )
 }
 
-// ── Réservation ──────────────────────────────────────────────────────
-function BookingSection({ dark }: { dark: boolean }) {
+// ── Dernier appel ────────────────────────────────────────────────────
+function FinalCta() {
   return (
-    <section id="diagnostic" className="lv-section bg-[var(--lv-paper)]">
-      <Container className="max-w-4xl">
-        <div className="lv-reveal text-center">
+    <section className="lv-section bg-[var(--lv-paper)]">
+      <Container className="max-w-3xl text-center">
+        <div className="lv-reveal">
           <span className="rounded-full bg-[var(--lv-accent)] px-3 py-1 text-[12px] font-semibold text-white">
             Offert · {BOOKING.duration}
           </span>
@@ -477,9 +478,7 @@ function BookingSection({ dark }: { dark: boolean }) {
             Choisissez votre créneau, puis répondez à quelques questions pour préparer l’appel. Vous repartez avec vos 3 priorités, même si
             nous ne travaillons pas ensemble ensuite.
           </p>
-        </div>
-        <div className="lv-reveal mt-10 rounded-[28px] border border-[var(--lv-line)] bg-white p-5 shadow-[0_30px_60px_-30px_rgb(15_30_77/0.3)] sm:p-8">
-          <Booking dark={dark} />
+          <DiagCta className="mt-8" label="Choisir mon créneau" />
         </div>
       </Container>
     </section>
@@ -570,7 +569,7 @@ export function EntreprisesPage() {
       </a>
       <EntNav />
       <main id="contenu">
-        <EntHero />
+        <EntHero dark={theme.resolved === 'dark'} />
         <Pains />
         <Offers />
         <Example />
@@ -578,7 +577,7 @@ export function EntreprisesPage() {
         <Commitments />
         <About />
         <EntFaq />
-        <BookingSection dark={theme.resolved === 'dark'} />
+        <FinalCta />
       </main>
       <EntFooter theme={theme} />
     </div>
