@@ -16,6 +16,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as EntreprisesRouteImport } from './routes/entreprises'
 import { Route as EnAttenteValidationRouteImport } from './routes/en-attente-validation'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -105,6 +106,11 @@ const LoginRoute = LoginRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntreprisesRoute = EntreprisesRouteImport.update({
+  id: '/entreprises',
+  path: '/entreprises',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnAttenteValidationRoute = EnAttenteValidationRouteImport.update({
@@ -398,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/en-attente-validation': typeof EnAttenteValidationRoute
+  '/entreprises': typeof EntreprisesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mentions-legales': typeof MentionsLegalesRoute
@@ -460,6 +467,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/en-attente-validation': typeof EnAttenteValidationRoute
+  '/entreprises': typeof EntreprisesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mentions-legales': typeof MentionsLegalesRoute
@@ -524,6 +532,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/en-attente-validation': typeof EnAttenteValidationRoute
+  '/entreprises': typeof EntreprisesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mentions-legales': typeof MentionsLegalesRoute
@@ -590,6 +599,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/confidentialite'
     | '/en-attente-validation'
+    | '/entreprises'
     | '/forgot-password'
     | '/login'
     | '/mentions-legales'
@@ -652,6 +662,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/confidentialite'
     | '/en-attente-validation'
+    | '/entreprises'
     | '/forgot-password'
     | '/login'
     | '/mentions-legales'
@@ -715,6 +726,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/confidentialite'
     | '/en-attente-validation'
+    | '/entreprises'
     | '/forgot-password'
     | '/login'
     | '/mentions-legales'
@@ -780,6 +792,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   EnAttenteValidationRoute: typeof EnAttenteValidationRoute
+  EntreprisesRoute: typeof EntreprisesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
@@ -839,6 +852,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entreprises': {
+      id: '/entreprises'
+      path: '/entreprises'
+      fullPath: '/entreprises'
+      preLoaderRoute: typeof EntreprisesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en-attente-validation': {
@@ -1353,6 +1373,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   EnAttenteValidationRoute: EnAttenteValidationRoute,
+  EntreprisesRoute: EntreprisesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,

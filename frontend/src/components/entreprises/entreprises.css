@@ -1,0 +1,4 @@
+/* Ajouts propres à la page /entreprises (le reste vient de landing-v2/landing.css). */
+.lv-ent[data-theme='dark'] {
+  --lv-paper: #131722;
+}
