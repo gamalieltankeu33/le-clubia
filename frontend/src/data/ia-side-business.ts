@@ -8,7 +8,7 @@
 
 export const BOOKING = {
   /** Rendez-vous Calendly « Appel découverte · IA Side Business ». */
-  calendlyLink: 'https://calendly.com/gamalielkelman/diagnostic-ia',
+  calendlyLink: 'https://calendly.com/gamalielkelman/appel-decouverte',
   duration: '45 min',
   callName: 'Appel découverte',
   ctaLabel: 'Réserver mon appel découverte',
