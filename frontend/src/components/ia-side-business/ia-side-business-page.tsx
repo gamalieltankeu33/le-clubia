@@ -104,7 +104,7 @@ function AccNav() {
           </span>
         </a>
 
-        <nav aria-label="Navigation principale" className="ml-auto hidden items-center gap-7 text-[15px] font-medium md:flex">
+        <nav aria-label="Navigation principale" className="ml-auto hidden items-center gap-7 text-[15px] font-medium lg:flex">
           {NAV_LINKS.map((l) => (
             <a key={l.href} href={l.href} className="hover:text-[var(--lv-accent)]">
               {l.label}
@@ -115,11 +115,11 @@ function AccNav() {
           </Link>
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-6">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-6">
           <BookCta size="sm" variant="dark" label={BOOKING.ctaShort} shortLabel="Réserver" />
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full hover:bg-stone-100 md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full hover:bg-stone-100 lg:hidden"
             aria-expanded={open}
             aria-controls="acc-mobile-menu"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
@@ -131,7 +131,7 @@ function AccNav() {
       </div>
 
       {open && (
-        <nav id="acc-mobile-menu" aria-label="Menu mobile" className="border-t border-[var(--lv-line)] bg-white md:hidden">
+        <nav id="acc-mobile-menu" aria-label="Menu mobile" className="border-t border-[var(--lv-line)] bg-white lg:hidden">
           <ul className="mx-auto flex max-w-6xl flex-col px-5 py-2 text-lg font-medium">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
