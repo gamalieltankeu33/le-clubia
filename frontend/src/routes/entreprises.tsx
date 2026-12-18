@@ -1,7 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { EntreprisesPage } from '@/components/entreprises/entreprises-page'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-// Page « Le Club IA pour les entreprises » : offres et réservation du diagnostic IA offert.
+// L'ancienne offre pour les entreprises est retirée : la page renvoie vers l'accompagnement IA Side Business.
 export const Route = createFileRoute('/entreprises')({
-  component: EntreprisesPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/ia-side-business', replace: true })
+  },
 })

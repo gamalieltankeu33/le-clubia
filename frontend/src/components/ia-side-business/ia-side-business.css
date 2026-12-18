@@ -1,0 +1,4 @@
+/* Ajouts propres à la page /ia-side-business (le reste vient de landing-v2/landing.css). */
+.lv-acc[data-theme='dark'] {
+  --lv-paper: #131722;
+}

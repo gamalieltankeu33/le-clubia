@@ -15,6 +15,7 @@ import { Route as PaiementRouteImport } from './routes/paiement'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as IaSideBusinessRouteImport } from './routes/ia-side-business'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as EntreprisesRouteImport } from './routes/entreprises'
 import { Route as EnAttenteValidationRouteImport } from './routes/en-attente-validation'
@@ -101,6 +102,11 @@ const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IaSideBusinessRoute = IaSideBusinessRouteImport.update({
+  id: '/ia-side-business',
+  path: '/ia-side-business',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -406,6 +412,7 @@ export interface FileRoutesByFullPath {
   '/en-attente-validation': typeof EnAttenteValidationRoute
   '/entreprises': typeof EntreprisesRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/ia-side-business': typeof IaSideBusinessRoute
   '/login': typeof LoginRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/onboarding': typeof OnboardingRoute
@@ -469,6 +476,7 @@ export interface FileRoutesByTo {
   '/en-attente-validation': typeof EnAttenteValidationRoute
   '/entreprises': typeof EntreprisesRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/ia-side-business': typeof IaSideBusinessRoute
   '/login': typeof LoginRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/onboarding': typeof OnboardingRoute
@@ -534,6 +542,7 @@ export interface FileRoutesById {
   '/en-attente-validation': typeof EnAttenteValidationRoute
   '/entreprises': typeof EntreprisesRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/ia-side-business': typeof IaSideBusinessRoute
   '/login': typeof LoginRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/onboarding': typeof OnboardingRoute
@@ -601,6 +610,7 @@ export interface FileRouteTypes {
     | '/en-attente-validation'
     | '/entreprises'
     | '/forgot-password'
+    | '/ia-side-business'
     | '/login'
     | '/mentions-legales'
     | '/onboarding'
@@ -664,6 +674,7 @@ export interface FileRouteTypes {
     | '/en-attente-validation'
     | '/entreprises'
     | '/forgot-password'
+    | '/ia-side-business'
     | '/login'
     | '/mentions-legales'
     | '/onboarding'
@@ -728,6 +739,7 @@ export interface FileRouteTypes {
     | '/en-attente-validation'
     | '/entreprises'
     | '/forgot-password'
+    | '/ia-side-business'
     | '/login'
     | '/mentions-legales'
     | '/onboarding'
@@ -794,6 +806,7 @@ export interface RootRouteChildren {
   EnAttenteValidationRoute: typeof EnAttenteValidationRoute
   EntreprisesRoute: typeof EntreprisesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  IaSideBusinessRoute: typeof IaSideBusinessRoute
   LoginRoute: typeof LoginRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -845,6 +858,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ia-side-business': {
+      id: '/ia-side-business'
+      path: '/ia-side-business'
+      fullPath: '/ia-side-business'
+      preLoaderRoute: typeof IaSideBusinessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -1375,6 +1395,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnAttenteValidationRoute: EnAttenteValidationRoute,
   EntreprisesRoute: EntreprisesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  IaSideBusinessRoute: IaSideBusinessRoute,
   LoginRoute: LoginRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
   OnboardingRoute: OnboardingRoute,

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { MessageCircle } from 'lucide-react'
 import { LINKS } from '@/data/landing'
-import { BOOKING } from '@/data/entreprises'
+import { BOOKING } from '@/data/ia-side-business'
 
 /**
  * Agenda Calendly intégré (iframe, aucun script tiers chargé).
  * Les questions de qualification sont posées par Calendly, dans le formulaire
- * du rendez-vous « Diagnostic IA offert ».
+ * du rendez-vous « Appel découverte ».
  */
 function calendlyEmbedUrl(dark: boolean) {
   const params = new URLSearchParams({
@@ -23,12 +23,12 @@ function calendlyEmbedUrl(dark: boolean) {
 }
 
 const whatsappUrl = `${LINKS.whatsappContactFallback.replace(/\/+$/, '')}?text=${encodeURIComponent(
-  'Bonjour, je souhaite réserver un diagnostic IA offert pour mon entreprise.',
+  'Bonjour, je souhaite réserver un appel découverte pour l’accompagnement IA Side Business.',
 )}`
 
 const MIN_HEIGHT = 620
 
-/** Réservation du diagnostic : l'agenda Calendly, ou WhatsApp tant que le lien n'est pas renseigné. */
+/** Réservation de l’appel découverte : l'agenda Calendly, ou WhatsApp tant que le lien n'est pas renseigné. */
 export function Booking({ dark }: { dark: boolean }) {
   const [loaded, setLoaded] = useState(false)
   const [height, setHeight] = useState(MIN_HEIGHT)
@@ -61,7 +61,7 @@ export function Booking({ dark }: { dark: boolean }) {
         )}
         <iframe
           ref={frame}
-          title="Agenda de réservation du diagnostic IA"
+          title="Agenda de réservation de l’appel découverte"
           src={calendlyEmbedUrl(dark)}
           onLoad={() => setLoaded(true)}
           style={{ height }}
