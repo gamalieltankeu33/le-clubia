@@ -47,7 +47,7 @@ function BookCta({
 }) {
   const sizing = size === 'lg' ? `min-h-14 px-5 py-3 text-center text-[16px] whitespace-normal sm:px-7 sm:text-[17px] sm:whitespace-nowrap ${fluid ? 'w-full sm:w-auto' : ''}` : 'min-h-11 px-4 text-sm'
   return (
-    <a href={BOOKING_ANCHOR} className={`lv-btn group shrink-0 lv-btn-${variant} ${sizing} ${className}`}>
+    <a href={BOOKING_ANCHOR} data-book-cta className={`lv-btn group shrink-0 lv-btn-${variant} ${sizing} ${className}`}>
       {shortLabel ? (
         <>
           <span className="sm:hidden">{shortLabel}</span>
@@ -629,18 +629,23 @@ function MobileBookBar() {
     const booking = document.getElementById('reserver')
     const end = document.getElementById('fin')
     if (!booking || !('IntersectionObserver' in window)) return
+    // Les autres boutons « Réserver » de la page : pas de doublon quand l'un d'eux est à l'écran.
+    const inlineCtas = Array.from(document.querySelectorAll<HTMLElement>('main [data-book-cta]'))
+    const visibleCtas = new Set<Element>()
     let pastBooking = false
     let atEnd = false
-    const update = () => setShow(pastBooking && !atEnd)
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.target === booking) pastBooking = !e.isIntersecting && e.boundingClientRect.top < 0
-        else atEnd = e.isIntersecting || e.boundingClientRect.top < 0
+        else if (e.target === end) atEnd = e.isIntersecting || e.boundingClientRect.top < 0
+        else if (e.isIntersecting) visibleCtas.add(e.target)
+        else visibleCtas.delete(e.target)
       }
-      update()
+      setShow(pastBooking && !atEnd && visibleCtas.size === 0)
     })
     io.observe(booking)
     if (end) io.observe(end)
+    inlineCtas.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
 
