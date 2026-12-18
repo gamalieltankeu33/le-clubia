@@ -2,3 +2,12 @@
 .lv-acc[data-theme='dark'] {
   --lv-paper: #131722;
 }
+
+/* Carrousel des voies sur mobile : défilement au doigt, sans barre visible */
+.lv-acc .lv-carousel {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.lv-acc .lv-carousel::-webkit-scrollbar {
+  display: none;
+}
