@@ -45,7 +45,7 @@ function BookCta({
   fluid?: boolean
   className?: string
 }) {
-  const sizing = size === 'lg' ? `min-h-14 px-6 text-[17px] sm:px-7 ${fluid ? 'w-full sm:w-auto' : ''}` : 'min-h-11 px-4 text-sm'
+  const sizing = size === 'lg' ? `min-h-14 px-5 py-3 text-center text-[16px] whitespace-normal sm:px-7 sm:text-[17px] sm:whitespace-nowrap ${fluid ? 'w-full sm:w-auto' : ''}` : 'min-h-11 px-4 text-sm'
   return (
     <a href={BOOKING_ANCHOR} className={`lv-btn group shrink-0 lv-btn-${variant} ${sizing} ${className}`}>
       {shortLabel ? (
@@ -56,7 +56,7 @@ function BookCta({
       ) : (
         label
       )}
-      {size === 'lg' && <ArrowRight aria-hidden className="size-5 transition-transform group-hover:translate-x-0.5" />}
+      {size === 'lg' && <ArrowRight aria-hidden className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" />}
     </a>
   )
 }
@@ -94,7 +94,7 @@ function AccNav() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-4 sm:px-8">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5" aria-label={`${BRAND.name}, ${PROGRAM_NAME}, haut de page`}>
+        <a href="#top" className="flex min-h-11 min-w-0 items-center gap-2.5" aria-label={`${BRAND.name}, ${PROGRAM_NAME}, haut de page`}>
           <img src="/brand/mark.png" alt="" width={36} height={36} className="size-8 shrink-0 sm:size-9" />
           <span className="min-w-0 leading-tight">
             <span className="block lv-h text-[17px] leading-none">{BRAND.name}</span>
@@ -371,7 +371,7 @@ function Included() {
   return (
     <section id="inclus" className="scroll-mt-16 px-3 sm:px-5">
       <div className="lv-dark-band overflow-hidden rounded-[24px] px-4 py-12 text-white sm:rounded-[28px] sm:px-10 sm:py-24">
-        <div className="mx-auto grid max-w-6xl gap-8 sm:gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 sm:gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <h2 className="lv-reveal lv-h text-[2rem] leading-[1.05] text-balance sm:text-5xl">{INCLUDED.title}</h2>
             <ul className="mt-7 space-y-2.5 sm:mt-10 sm:space-y-3">
@@ -651,7 +651,7 @@ function MobileBookBar() {
       }`}
       aria-hidden={!show}
     >
-      <a href={BOOKING_ANCHOR} tabIndex={show ? 0 : -1} className="lv-btn lv-btn-accent group min-h-12 w-full px-5 text-[16px]">
+      <a href={BOOKING_ANCHOR} tabIndex={show ? 0 : -1} className="lv-btn lv-btn-accent group min-h-12 w-full px-4 text-[16px]">
         {BOOKING.ctaLabel}
         <ArrowRight aria-hidden className="size-5" />
       </a>
