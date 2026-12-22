@@ -14,6 +14,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PaiementRouteImport } from './routes/paiement'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
+import { Route as MediaKitRouteImport } from './routes/media-kit'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IaSideBusinessRouteImport } from './routes/ia-side-business'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -97,6 +98,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
   id: '/mentions-legales',
   path: '/mentions-legales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaKitRoute = MediaKitRouteImport.update({
+  id: '/media-kit',
+  path: '/media-kit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/ia-side-business': typeof IaSideBusinessRoute
   '/login': typeof LoginRoute
+  '/media-kit': typeof MediaKitRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/onboarding': typeof OnboardingRoute
   '/paiement': typeof PaiementRoute
@@ -478,6 +485,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/ia-side-business': typeof IaSideBusinessRoute
   '/login': typeof LoginRoute
+  '/media-kit': typeof MediaKitRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/onboarding': typeof OnboardingRoute
   '/paiement': typeof PaiementRoute
@@ -544,6 +552,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/ia-side-business': typeof IaSideBusinessRoute
   '/login': typeof LoginRoute
+  '/media-kit': typeof MediaKitRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/onboarding': typeof OnboardingRoute
   '/paiement': typeof PaiementRoute
@@ -612,6 +621,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/ia-side-business'
     | '/login'
+    | '/media-kit'
     | '/mentions-legales'
     | '/onboarding'
     | '/paiement'
@@ -676,6 +686,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/ia-side-business'
     | '/login'
+    | '/media-kit'
     | '/mentions-legales'
     | '/onboarding'
     | '/paiement'
@@ -741,6 +752,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/ia-side-business'
     | '/login'
+    | '/media-kit'
     | '/mentions-legales'
     | '/onboarding'
     | '/paiement'
@@ -808,6 +820,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   IaSideBusinessRoute: typeof IaSideBusinessRoute
   LoginRoute: typeof LoginRoute
+  MediaKitRoute: typeof MediaKitRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
   OnboardingRoute: typeof OnboardingRoute
   PaiementRoute: typeof PaiementRoute
@@ -851,6 +864,13 @@ declare module '@tanstack/react-router' {
       path: '/mentions-legales'
       fullPath: '/mentions-legales'
       preLoaderRoute: typeof MentionsLegalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media-kit': {
+      id: '/media-kit'
+      path: '/media-kit'
+      fullPath: '/media-kit'
+      preLoaderRoute: typeof MediaKitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1397,6 +1417,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   IaSideBusinessRoute: IaSideBusinessRoute,
   LoginRoute: LoginRoute,
+  MediaKitRoute: MediaKitRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
   OnboardingRoute: OnboardingRoute,
   PaiementRoute: PaiementRoute,
