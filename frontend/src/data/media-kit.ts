@@ -5,7 +5,7 @@ export type Lang = 'en' | 'fr'
 type T = { en: string; fr: string }
 
 /** Adresse affichée dans « Let's work together ». Vide : le bloc e-mail est masqué. */
-export const CONTACT_EMAIL = ''
+export const CONTACT_EMAIL = 'gamalielkelman@gmail.com'
 
 export const PHOTO = '/media-kit/gamaliel.webp'
 
@@ -104,7 +104,7 @@ export const COPY = {
   copied: { en: 'Copied', fr: 'Copié' },
   openGmail: { en: 'Open in Gmail', fr: 'Ouvrir dans Gmail' },
   openMailApp: { en: 'Open in my email app', fr: 'Ouvrir dans ma messagerie' },
-  emailSubject: { en: 'Partnership request', fr: 'Demande de partenariat' },
+  emailSubject: { en: 'Partnership', fr: 'Partenariat' },
   emailSoon: { en: 'Contact email coming soon.', fr: 'Adresse de contact bientôt disponible.' },
   footer: { en: 'Gamaliel · Le Club IA', fr: 'Gamaliel · Le Club IA' },
 } satisfies Record<string, T>
