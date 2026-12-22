@@ -308,13 +308,13 @@ function Brands({ lang }: { lang: Lang }) {
         <SectionHead eyebrow={COPY.brandsEyebrow[lang]} title={COPY.brandsTitle[lang]} center />
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:gap-4 lg:grid-cols-6">
           {BRANDS.map((b) => (
-            <li key={b.name} className="mk-card mk-brand mk-reveal flex flex-col items-center justify-center gap-3 px-2 py-5 !rounded-[20px]">
+            <li key={b.name} className="mk-card mk-reveal flex flex-col items-center justify-center gap-3 px-2 py-5 !rounded-[20px]">
               <span className="flex h-11 w-full items-center justify-center">
                 <img
                   src={`/media-kit/logos/${b.logo}`}
                   alt=""
                   loading="lazy"
-                  className={`mk-logo object-contain ${b.wide ? 'h-6 w-[76%]' : 'size-10 rounded-[10px]'}`}
+                  className={`object-contain ${b.wide ? 'h-6 w-[76%]' : 'size-10 rounded-[10px]'}`}
                 />
               </span>
               <span className="text-center text-[13px] font-semibold leading-tight">{b.name}</span>
