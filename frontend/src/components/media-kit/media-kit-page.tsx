@@ -121,7 +121,7 @@ function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
               </button>
             ))}
           </div>
-          <a href="#contact" className="mk-btn mk-btn-primary hidden !min-h-10 !px-4 !text-sm sm:inline-flex">
+          <a href="#contact" className="mk-btn mk-btn-primary !min-h-10 !px-4 !text-sm">
             {COPY.navContact[lang]}
           </a>
         </div>
@@ -192,7 +192,7 @@ function Hero({ lang }: { lang: Lang }) {
 // ── 2 et 3. Audience, vues et engagement ──
 function Audience({ lang }: { lang: Lang }) {
   return (
-    <section id="audience" className="scroll-mt-20 py-14 md:py-20">
+    <section id="audience" className="scroll-mt-20 py-10 md:py-16">
       <div className="mk-wrap">
         <SectionHead eyebrow={COPY.audienceEyebrow[lang]} title={lang === 'en' ? 'The numbers' : 'Les chiffres'} />
 
@@ -261,7 +261,7 @@ function Demographics({ lang }: { lang: Lang }) {
   const maxAge = Math.max(...AGES.map((a) => a.pct))
   const pct = (n: number) => (lang === 'fr' ? `${String(n).replace('.', ',')} %` : `${n}%`)
   return (
-    <section className="py-14 md:py-20">
+    <section className="py-10 md:py-16">
       <div className="mk-wrap">
         <SectionHead eyebrow={COPY.demoEyebrow[lang]} title={COPY.demoTitle[lang]} />
         <div className="grid gap-4 md:grid-cols-2">
@@ -303,7 +303,7 @@ function Demographics({ lang }: { lang: Lang }) {
 // ── 5. Marques ──
 function Brands({ lang }: { lang: Lang }) {
   return (
-    <section className="py-14 md:py-20">
+    <section className="py-10 md:py-16">
       <div className="mk-wrap">
         <SectionHead eyebrow={COPY.brandsEyebrow[lang]} title={COPY.brandsTitle[lang]} center />
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:gap-4 lg:grid-cols-6">
@@ -330,7 +330,7 @@ function Brands({ lang }: { lang: Lang }) {
 // ── 6. Offres ──
 function Offers({ lang }: { lang: Lang }) {
   return (
-    <section className="py-14 md:py-20">
+    <section className="py-10 md:py-16">
       <div className="mk-wrap">
         <SectionHead eyebrow={COPY.offersEyebrow[lang]} title={COPY.offersTitle[lang]} />
         <div className="grid gap-4 md:grid-cols-2">
@@ -369,7 +369,7 @@ function Offers({ lang }: { lang: Lang }) {
 // ── 7. Pourquoi moi ──
 function Why({ lang }: { lang: Lang }) {
   return (
-    <section className="py-14 md:py-20">
+    <section className="py-10 md:py-16">
       <div className="mk-wrap">
         <div className="mk-reveal relative overflow-hidden rounded-[28px] bg-[var(--mk-night)] px-6 py-10 text-white md:px-12 md:py-14">
           <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 size-80 rounded-full bg-[var(--mk-blue)] opacity-35 blur-3xl" />
@@ -404,7 +404,7 @@ function Contact({ lang }: { lang: Lang }) {
     }
   }
   return (
-    <section id="contact" className="scroll-mt-20 pb-16 pt-14 md:pb-24 md:pt-20">
+    <section id="contact" className="scroll-mt-20 pb-14 pt-10 md:pb-20 md:pt-16">
       <div className="mk-wrap">
         <div className="mk-card mk-reveal mx-auto max-w-[640px] p-6 md:p-10">
           <span className="grid size-12 place-items-center rounded-2xl bg-[var(--mk-blue-soft)] text-[var(--mk-blue)]">
